@@ -10,7 +10,7 @@ let cachedClient = null;
 let cachedConfigKey = null;
 
 function getR2Config() {
-  const endpoint = (process.env.R2_ENDPOINT || "").trim();
+  const endpoint = (process.env.R2_ENDPOINT || "").trim().replace(/\/+$/, "");
   const accessKeyId = (process.env.R2_ACCESS_KEY_ID || "").trim();
   const secretAccessKey = (process.env.R2_SECRET_ACCESS_KEY || "").trim();
   const bucketName = (process.env.R2_BUCKET_NAME || "").trim();
@@ -39,6 +39,8 @@ function getS3Client(config) {
     cachedClient = new S3Client({
       region: "auto",
       endpoint: config.endpoint,
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
       credentials: {
         accessKeyId: config.accessKeyId,
         secretAccessKey: config.secretAccessKey
