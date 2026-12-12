@@ -684,9 +684,50 @@
           });
       });
 
+      var deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "btn btn-danger-outline btn-sm";
+      deleteBtn.textContent = "Delete";
+      deleteBtn.addEventListener("click", function () {
+        var displayName =
+          p.name + (p.variantLabel ? " — " + p.variantLabel : "") + " (" + p.sizeLabel + ")";
+        var confirmed = window.confirm(
+          "Delete product " +
+            p.sku +
+            " — " +
+            displayName +
+            "?\n\nThis will permanently delete the product and its uploaded Cloudflare R2 images. Historical order invoices remain preserved."
+        );
+        if (!confirmed) return;
+
+        deleteBtn.disabled = true;
+        deleteBtn.textContent = "Deleting...";
+        apiFetch("/api/admin/products/" + encodeURIComponent(p.id), {
+          method: "DELETE"
+        })
+          .then(function (res) {
+            var r2Count =
+              res && res.deletedAssets && Array.isArray(res.deletedAssets.deletedR2)
+                ? res.deletedAssets.deletedR2.length
+                : 0;
+            var msg =
+              "Deleted product " +
+              p.sku +
+              (r2Count > 0 ? " and removed " + r2Count + " R2 image file(s)." : ".");
+            showGlobalStatus(msg, false);
+            return loadAllData();
+          })
+          .catch(function (err) {
+            showGlobalStatus(err.message, true);
+            deleteBtn.disabled = false;
+            deleteBtn.textContent = "Delete";
+          });
+      });
+
       actionsWrap.appendChild(saveBtn);
       actionsWrap.appendChild(uploadLabel);
       actionsWrap.appendChild(revertBtn);
+      actionsWrap.appendChild(deleteBtn);
       tdAction.appendChild(actionsWrap);
 
       tr.appendChild(tdImg);

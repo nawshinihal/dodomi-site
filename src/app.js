@@ -7,8 +7,10 @@ const helmet = require("helmet");
 const healthRoutes = require("./routes/health");
 const configRoutes = require("./routes/config");
 const { router: productsRoutes } = require("./routes/products");
-const { router: ordersRoutes } = require("./routes/orders");
+const ordersRoutesObj = require("./routes/orders");
+const ordersRoutes = ordersRoutesObj.router;
 const paymentsRoutes = require("./routes/payments");
+const inquiriesRoutes = require("./routes/inquiries");
 const adminRoutes = require("./routes/admin");
 const { errorHandler } = require("./middleware/errorHandler");
 
@@ -44,6 +46,7 @@ app.use("/api/config", configRoutes);
 app.use("/api/products", productsRoutes);
 app.use("/api/orders", ordersRoutes);
 app.use("/api/orders", paymentsRoutes);
+app.use("/api/inquiries", inquiriesRoutes);
 app.use("/api/admin", adminRoutes);
 
 // Return JSON 404 for unknown API paths

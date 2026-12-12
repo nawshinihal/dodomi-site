@@ -1638,16 +1638,32 @@
   });
 
   /* ------------------------------------------------------------------------
-     Contact / Updates Form Validation & Formspree Submission (Preserved)
+     Two Inquiry Modes: Software Solutions vs. General Help
      ------------------------------------------------------------------------ */
   var contactForm = document.getElementById("contact-form");
-  var topicSelect = document.getElementById("topic-select");
+  var contactFormCard = document.getElementById("contact-form-card");
+  var inquiryTypeInput = document.getElementById("inquiry-type-input");
+  var softwareFields = document.getElementById("software-fields");
+  var helpFields = document.getElementById("help-fields");
+  var softwareServiceSelect = document.getElementById("software-service-select");
+  var businessNameInput = document.getElementById("business-name-input");
+  var helpTopicSelect = document.getElementById("help-topic-select");
+  var helpOrderInput = document.getElementById("help-order-input");
+  var contactPhoneInput = document.getElementById("contact-phone-input");
+  var messageLabel = document.getElementById("message-label");
+  var messageInput = document.getElementById("message-input");
+  var inquiryModeNote = document.getElementById("inquiry-mode-note");
+  var labsQuoteBtn = document.getElementById("labs-quote-btn");
+  var modeTabs = document.querySelectorAll("[data-inquiry-mode]");
+  var quickInquiryBtns = document.querySelectorAll("[data-open-inquiry]");
+
   var emailInput = document.getElementById("email-input");
   var emailError = document.getElementById("email-error");
   var formStatus = document.getElementById("form-status");
   var submitBtn = document.getElementById("submit-btn");
   var submitBtnLabel = submitBtn ? submitBtn.querySelector("span") : null;
 
+  var activeInquiryMode = "software_solution";
   var FORMSPREE_ENDPOINT = "https://formspree.io/f/xvkrkndl";
   var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -1657,12 +1673,98 @@
     formStatus.textContent = "";
   }
 
+  function getSubmitDefaultText() {
+    return activeInquiryMode === "software_solution"
+      ? "Request Software Quote"
+      : "Send Help Request";
+  }
+
+  function activateInquiryMode(mode, options) {
+    var nextMode = mode === "general_help" ? "general_help" : "software_solution";
+    activeInquiryMode = nextMode;
+
+    if (inquiryTypeInput) inquiryTypeInput.value = nextMode;
+    if (softwareFields) softwareFields.hidden = nextMode !== "software_solution";
+    if (helpFields) helpFields.hidden = nextMode !== "general_help";
+
+    modeTabs.forEach(function (tab) {
+      var isSelected = tab.getAttribute("data-inquiry-mode") === nextMode;
+      tab.classList.toggle("is-active", isSelected);
+      tab.setAttribute("aria-selected", String(isSelected));
+    });
+
+    if (messageLabel) {
+      messageLabel.textContent =
+        nextMode === "software_solution"
+          ? "Project Scope & Requirements *"
+          : "How can we help? *";
+    }
+
+    if (messageInput) {
+      messageInput.placeholder =
+        nextMode === "software_solution"
+          ? "Share your business goals, key features needed (e.g. POS billing, storefront, dashboard), and ideal timeline."
+          : "Tell us about your order, shipping question, product inquiry, or account support request.";
+    }
+
+    if (submitBtnLabel) {
+      submitBtnLabel.textContent = getSubmitDefaultText();
+    }
+
+    if (inquiryModeNote) {
+      inquiryModeNote.textContent = "";
+      inquiryModeNote.appendChild(document.createTextNode("Tagged as "));
+      var codeEl = document.createElement("code");
+      codeEl.textContent = nextMode;
+      inquiryModeNote.appendChild(codeEl);
+    }
+
+    clearFormStatus();
+
+    if (options && options.scroll) {
+      var contactSec = document.getElementById("contact");
+      if (contactSec) contactSec.scrollIntoView({ behavior: "smooth" });
+    }
+
+    if (options && options.focus) {
+      if (contactFormCard) {
+        contactFormCard.classList.add("is-highlighted");
+        window.setTimeout(function () {
+          contactFormCard.classList.remove("is-highlighted");
+        }, 1200);
+      }
+      window.setTimeout(function () {
+        var firstField =
+          nextMode === "software_solution" ? softwareServiceSelect : helpTopicSelect;
+        if (firstField) firstField.focus();
+      }, 320);
+    }
+  }
+
+  modeTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      activateInquiryMode(tab.getAttribute("data-inquiry-mode"), { scroll: false, focus: false });
+    });
+  });
+
+  quickInquiryBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activateInquiryMode(btn.getAttribute("data-open-inquiry"), { scroll: false, focus: true });
+    });
+  });
+
+  if (labsQuoteBtn) {
+    labsQuoteBtn.addEventListener("click", function () {
+      activateInquiryMode("software_solution", { scroll: true, focus: true });
+    });
+  }
+
   function setSubmitting(isSubmitting) {
     if (!submitBtn) return;
     submitBtn.disabled = isSubmitting;
     submitBtn.setAttribute("aria-busy", String(isSubmitting));
     if (submitBtnLabel) {
-      submitBtnLabel.textContent = isSubmitting ? "Sending..." : "Submit Inquiry";
+      submitBtnLabel.textContent = isSubmitting ? "Sending..." : getSubmitDefaultText();
     }
   }
 
@@ -1716,69 +1818,127 @@
       }
 
       var submittedEmail = emailInput.value.trim();
-      var selectedTopic = topicSelect ? topicSelect.value : "Updates & Launch List";
+      var messageVal = messageInput ? messageInput.value.trim() : "";
+      if (messageVal.length < 4) {
+        if (formStatus) {
+          formStatus.className = "form-status is-error";
+          formStatus.textContent =
+            activeInquiryMode === "software_solution"
+              ? "Please share a brief overview of your project requirements."
+              : "Please tell us how we can help.";
+        }
+        if (messageInput) messageInput.focus();
+        return;
+      }
+
+      var isSoftware = activeInquiryMode === "software_solution";
+      var serviceCategory = isSoftware
+        ? softwareServiceSelect
+          ? softwareServiceSelect.value
+          : "Custom Software"
+        : helpTopicSelect
+          ? helpTopicSelect.value
+          : "General Help";
+      var phoneVal = contactPhoneInput ? normalizeBDPhone(contactPhoneInput.value) : "";
+      var businessVal =
+        isSoftware && businessNameInput ? businessNameInput.value.trim() : "";
+      var orderNumVal =
+        !isSoftware && helpOrderInput ? helpOrderInput.value.trim().toUpperCase() : "";
+
+      var apiPayload = {
+        inquiryType: activeInquiryMode,
+        serviceCategory: serviceCategory,
+        email: submittedEmail,
+        phone: phoneVal || undefined,
+        businessName: businessVal || undefined,
+        orderNumber: orderNumVal || undefined,
+        message: messageVal
+      };
+
       var endpoint = contactForm.getAttribute("action") || FORMSPREE_ENDPOINT;
-      var formData = new FormData(contactForm);
-      formData.set("email", submittedEmail);
-      formData.set("_subject", "DODOMI VENTURES LIMITED Inquiry — " + selectedTopic);
+      var formData = new FormData();
+      formData.append("inquiry_type", activeInquiryMode);
+      formData.append("category", serviceCategory);
+      formData.append("email", submittedEmail);
+      if (phoneVal) formData.append("phone", phoneVal);
+      if (businessVal) formData.append("business_name", businessVal);
+      if (orderNumVal) formData.append("order_number", orderNumVal);
+      formData.append("message", messageVal);
+      formData.append(
+        "_subject",
+        (isSoftware ? "[DVL SOFTWARE SOLUTION] " : "[DVL GENERAL HELP] ") + serviceCategory
+      );
 
       clearFormStatus();
       setSubmitting(true);
 
-      fetch(endpoint, {
+      var backendReq =
+        window.location.protocol === "file:"
+          ? Promise.resolve({ ok: false })
+          : fetch("/api/inquiries", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json"
+              },
+              body: JSON.stringify(apiPayload)
+            })
+              .then(function (r) {
+                return r.json().then(function (d) {
+                  return { ok: r.ok, data: d };
+                });
+              })
+              .catch(function () {
+                return { ok: false };
+              });
+
+      var formspreeReq = fetch(endpoint, {
         method: "POST",
         body: formData,
         headers: { Accept: "application/json" }
       })
-        .then(function (response) {
-          if (response.ok) {
+        .then(function (r) {
+          return { ok: r.ok };
+        })
+        .catch(function () {
+          return { ok: false };
+        });
+
+      Promise.all([backendReq, formspreeReq])
+        .then(function (results) {
+          var dbRes = results[0];
+          var fsRes = results[1];
+
+          if (dbRes.ok || fsRes.ok) {
             contactForm.reset();
+            activateInquiryMode(activeInquiryMode, { scroll: false, focus: false });
             emailInput.classList.remove("is-invalid");
             emailInput.setAttribute("aria-invalid", "false");
             emailError.textContent = "";
 
             if (formStatus) {
               formStatus.classList.add("is-success");
-              formStatus.textContent =
-                "Confirmed — " +
-                submittedEmail +
-                ' has been sent under "' +
-                selectedTopic +
-                '". We will follow up directly.';
+              formStatus.textContent = isSoftware
+                ? 'Software Solutions quote request received for "' +
+                  serviceCategory +
+                  '" (' +
+                  submittedEmail +
+                  "). Our team will review your scope and reply directly."
+                : 'General Help request received under "' +
+                  serviceCategory +
+                  '" (' +
+                  submittedEmail +
+                  "). Our support team will follow up shortly.";
             }
             return;
           }
 
-          return response
-            .json()
-            .then(function (data) {
-              var errorMessage =
-                "Unable to submit right now. Please try again or email dodomi.ltd@gmail.com.";
-              if (data && Array.isArray(data.errors) && data.errors.length > 0) {
-                errorMessage = data.errors
-                  .map(function (err) {
-                    return err.message;
-                  })
-                  .join(" ");
-              }
-              if (formStatus) {
-                formStatus.classList.add("is-error");
-                formStatus.textContent = errorMessage;
-              }
-            })
-            .catch(function () {
-              if (formStatus) {
-                formStatus.classList.add("is-error");
-                formStatus.textContent =
-                  "Unable to submit right now. Please try again or email dodomi.ltd@gmail.com.";
-              }
-            });
-        })
-        .catch(function () {
+          var errMsg =
+            (dbRes.data && dbRes.data.error) ||
+            "Unable to submit right now. Please try again or reach us at dodomi.ltd@gmail.com / +8801585933836.";
           if (formStatus) {
             formStatus.classList.add("is-error");
-            formStatus.textContent =
-              "Network error while sending your inquiry. Please contact dodomi.ltd@gmail.com or +8801585933836.";
+            formStatus.textContent = errMsg;
           }
         })
         .finally(function () {

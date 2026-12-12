@@ -1,20 +1,23 @@
 /* ==========================================================================
    DODOMI VENTURES LIMITED (DVL) — LABS & GOODS Stylesheet
-   Palette: Solid Black (#000000), Crisp White (#FFFFFF), Signal Red (#E62E2D)
+   Unified Palette: Soft Obsidian (#0E0E11), Mild Charcoal (#16161B),
+   Subtle Borders (#26262E), Crisp White (#FAFAFA), Muted Silver (#A1A1AA / #71717A),
+   Controlled Signal Red (#DC2626, hover #B91C1C)
    ========================================================================== */
 
 :root {
-  --bg: #000000;
-  --surface: #080808;
-  --surface-elevated: #0f0f0f;
-  --text: #ffffff;
-  --text-muted: #a3a3a3;
-  --text-dim: #737373;
-  --accent: #e62e2d;
-  --accent-hover: #c92423;
-  --accent-subtle: rgba(230, 46, 45, 0.14);
-  --border: #1f1f1f;
-  --border-strong: #333333;
+  --bg: #0e0e11;
+  --surface: #16161b;
+  --surface-elevated: #1d1d24;
+  --surface-stage: #121216;
+  --text: #fafafa;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
+  --accent: #dc2626;
+  --accent-hover: #b91c1c;
+  --accent-subtle: rgba(220, 38, 38, 0.14);
+  --border: #26262e;
+  --border-strong: #363642;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
@@ -110,7 +113,7 @@ textarea {
   top: 0;
   z-index: 100;
   height: var(--header-height);
-  background: #000000;
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 
@@ -316,7 +319,7 @@ textarea {
 .hero {
   padding: 92px 0 88px;
   border-bottom: 1px solid var(--border);
-  background: #000000;
+  background: var(--bg);
 }
 
 .hero-inner {
@@ -579,7 +582,7 @@ textarea {
 }
 
 .status-available {
-  border-color: rgba(230, 46, 45, 0.55);
+  border-color: rgba(220, 38, 38, 0.55);
 }
 
 .status-available .tag-dot {
@@ -711,7 +714,7 @@ textarea {
   flex-direction: column;
   gap: 16px;
   padding: 20px 24px 22px;
-  background: #050505;
+  background: var(--surface-stage);
   border-bottom: 1px solid var(--border);
 }
 
@@ -743,7 +746,7 @@ textarea {
 .product-photo-stage {
   height: 300px;
   width: 100%;
-  background: #000000;
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 12px;
@@ -1012,7 +1015,7 @@ textarea {
 }
 
 .form-input:hover {
-  border-color: #4d4d4d;
+  border-color: #4a4a58;
 }
 
 .form-input:focus {
@@ -1022,7 +1025,7 @@ textarea {
 
 .form-input.is-invalid {
   border-color: var(--accent);
-  background: rgba(230, 46, 45, 0.05);
+  background: rgba(220, 38, 38, 0.06);
 }
 
 .form-select {
@@ -1077,7 +1080,7 @@ textarea {
 .form-status.is-error {
   padding: 14px 16px;
   border: 1px solid var(--accent);
-  background: rgba(230, 46, 45, 0.08);
+  background: rgba(220, 38, 38, 0.1);
   color: var(--text);
 }
 
@@ -1233,7 +1236,7 @@ textarea {
 .drawer-media {
   height: 240px;
   width: 100%;
-  background: #050505;
+  background: var(--surface-stage);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 12px;
@@ -1717,7 +1720,7 @@ textarea {
 .cart-item-thumb-wrap {
   width: 64px;
   height: 64px;
-  background: #000000;
+  background: var(--surface-stage);
   border: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -2338,11 +2341,11 @@ textarea {
   align-items: center;
   gap: 14px;
   padding: 12px 16px;
-  background: #0d0d0d;
+  background: var(--surface-elevated);
   border: 1px solid var(--accent);
   color: var(--text);
   font-size: 0.88rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
 }
 
 .toast[hidden] {
@@ -2360,7 +2363,113 @@ textarea {
   cursor: pointer;
 }
 
+/* Two-Mode Inquiry Switcher (Software Solutions vs General Help) */
+.contact-quick-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.contact-form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.contact-form-card.is-highlighted {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-subtle);
+}
+
+.contact-form-card .contact-form {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.inquiry-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-stage);
+}
+
+.inquiry-mode-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px 20px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-right: 1px solid var(--border);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.inquiry-mode-tab:last-child {
+  border-right: none;
+}
+
+.inquiry-mode-tab:hover {
+  background: var(--surface-elevated);
+}
+
+.inquiry-mode-tab.is-active {
+  background: var(--surface);
+  border-bottom-color: var(--accent);
+}
+
+.mode-tab-tag {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+.inquiry-mode-tab.is-active .mode-tab-tag {
+  color: var(--accent);
+}
+
+.mode-tab-title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.mode-tab-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+#inquiry-mode-note code {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
 @media (max-width: 768px) {
+  .inquiry-mode-tabs {
+    grid-template-columns: 1fr;
+  }
+
+  .inquiry-mode-tab {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .inquiry-mode-tab.is-active {
+    border-left: 3px solid var(--accent);
+  }
+
   .header-right {
     gap: 10px;
   }
@@ -2450,8 +2559,8 @@ textarea {
   .inv-company-sub,
   .inv-zone-line,
   .inv-pill-accent {
-    color: #c92423 !important;
-    border-color: #c92423 !important;
+    color: #b91c1c !important;
+    border-color: #b91c1c !important;
   }
 
   .inv-line,

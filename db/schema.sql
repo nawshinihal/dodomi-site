@@ -110,3 +110,22 @@ CREATE INDEX IF NOT EXISTS idx_payment_verifications_order_id
 
 CREATE INDEX IF NOT EXISTS idx_payment_verifications_status
   ON payment_verifications (status, submitted_at DESC);
+
+CREATE TABLE IF NOT EXISTS inquiries (
+  id SERIAL PRIMARY KEY,
+  inquiry_type VARCHAR(32) NOT NULL
+    CHECK (inquiry_type IN ('software_solution', 'general_help')),
+  service_category VARCHAR(80) NOT NULL,
+  name VARCHAR(120),
+  email VARCHAR(160) NOT NULL,
+  phone VARCHAR(32),
+  business_name VARCHAR(140),
+  order_number VARCHAR(32),
+  message TEXT NOT NULL,
+  status VARCHAR(24) NOT NULL DEFAULT 'new'
+    CHECK (status IN ('new', 'reviewed', 'resolved')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_inquiries_type_created
+  ON inquiries (inquiry_type, created_at DESC);

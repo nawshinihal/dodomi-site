@@ -7,6 +7,7 @@ const { adminAuth } = require("../middleware/adminAuth");
 const { AppError } = require("../middleware/errorHandler");
 const { createRateLimiter } = require("../middleware/rateLimit");
 const { generateWebpPair, sanitizeBaseName } = require("../services/imageOptimizer");
+const { deleteProductAssets } = require("../services/storage");
 const { formatProduct, SEEDED_DEFAULT_IMAGES } = require("./products");
 const { formatOrder } = require("./orders");
 
@@ -710,6 +711,86 @@ router.post("/products/:sku/revert-image", async (req, res, next) => {
     } finally {
       client.release();
     }
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// DELETE /api/admin/products/:id — Delete product from PostgreSQL & remove R2 images
+router.delete("/products/:id", async (req, res, next) => {
+  const productId = Number.parseInt(req.params.id, 10);
+
+  try {
+    if (!Number.isInteger(productId) || productId <= 0) {
+      throw new AppError(400, "Invalid product ID.");
+    }
+
+    const client = await pool.connect();
+    let deletedRow = null;
+    try {
+      await client.query("BEGIN");
+
+      const existingRes = await client.query(
+        `SELECT * FROM products WHERE id = $1 FOR UPDATE`,
+        [productId]
+      );
+
+      if (existingRes.rows.length === 0) {
+        throw new AppError(404, "Product not found.");
+      }
+
+      deletedRow = existingRes.rows[0];
+
+      // Preserve historical order_items snapshots while detaching FK reference cleanly
+      await client.query(
+        `UPDATE order_items SET product_id = NULL WHERE product_id = $1`,
+        [productId]
+      );
+
+      await client.query(`DELETE FROM products WHERE id = $1`, [productId]);
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK");
+      throw err;
+    } finally {
+      client.release();
+    }
+
+    // Remove associated -main.webp and -thumb.webp objects from R2 (and non-seeded local files)
+    const cleanup = await deleteProductAssets([
+      deletedRow.image_url,
+      deletedRow.thumbnail_url,
+      deletedRow.previous_image_url,
+      deletedRow.previous_thumbnail_url
+    ]);
+
+    return res.json({
+      deleted: true,
+      id: deletedRow.id,
+      sku: deletedRow.sku,
+      name: deletedRow.name,
+      deletedAssets: cleanup
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// GET /api/admin/inquiries — View tagged Software Solutions & General Help submissions
+router.get("/inquiries", async (req, res, next) => {
+  try {
+    const typeFilter = String(req.query.type || "").trim().toLowerCase();
+    const params = [];
+    let where = "";
+    if (["software_solution", "general_help"].includes(typeFilter)) {
+      params.push(typeFilter);
+      where = `WHERE inquiry_type = $1`;
+    }
+    const result = await query(
+      `SELECT * FROM inquiries ${where} ORDER BY created_at DESC LIMIT 200`,
+      params
+    );
+    return res.json({ inquiries: result.rows });
   } catch (err) {
     return next(err);
   }

@@ -377,7 +377,7 @@
 .admin-prod-thumb-wrap {
   width: 52px;
   height: 52px;
-  background: #000000;
+  background: var(--surface-stage);
   border: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -406,4 +406,16 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.btn-danger-outline {
+  background: transparent;
+  border-color: rgba(220, 38, 38, 0.55);
+  color: #f87171;
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: var(--accent);
+  color: var(--text);
 }
