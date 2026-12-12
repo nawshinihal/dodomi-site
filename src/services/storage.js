@@ -9,8 +9,24 @@ const LOCAL_IMAGES_DIR = path.join(__dirname, "..", "..", "public", "images");
 let cachedClient = null;
 let cachedConfigKey = null;
 
+function normalizeEndpoint(raw) {
+  const trimmed = String(raw || "").trim().replace(/\/+$/, "");
+  if (!trimmed) return "";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.pathname && parsed.pathname !== "/") {
+      console.warn(
+        `[storage] R2_ENDPOINT included path "${parsed.pathname}"; using origin "${parsed.origin}" instead.`
+      );
+    }
+    return parsed.origin;
+  } catch (err) {
+    return trimmed;
+  }
+}
+
 function getR2Config() {
-  const endpoint = (process.env.R2_ENDPOINT || "").trim().replace(/\/+$/, "");
+  const endpoint = normalizeEndpoint(process.env.R2_ENDPOINT);
   const accessKeyId = (process.env.R2_ACCESS_KEY_ID || "").trim();
   const secretAccessKey = (process.env.R2_SECRET_ACCESS_KEY || "").trim();
   const bucketName = (process.env.R2_BUCKET_NAME || "").trim();
@@ -39,6 +55,7 @@ function getS3Client(config) {
     cachedClient = new S3Client({
       region: "auto",
       endpoint: config.endpoint,
+      forcePathStyle: true,
       requestChecksumCalculation: "WHEN_REQUIRED",
       responseChecksumValidation: "WHEN_REQUIRED",
       credentials: {
@@ -61,15 +78,32 @@ async function saveImageAsset(filename, buffer, contentType, options = {}) {
 
   if (r2Config) {
     const client = getS3Client(r2Config);
-    await client.send(
-      new PutObjectCommand({
-        Bucket: r2Config.bucketName,
-        Key: filename,
-        Body: buffer,
-        ContentType: contentType || "application/octet-stream",
-        CacheControl: "public, max-age=31536000, immutable"
-      })
-    );
+    const putInput = {
+      Bucket: r2Config.bucketName,
+      Key: filename,
+      Body: buffer,
+      ContentType: contentType || "application/octet-stream"
+    };
+
+    try {
+      await client.send(new PutObjectCommand(putInput));
+    } catch (err) {
+      console.error("[storage] Cloudflare R2 PutObject failed:", {
+        endpoint: r2Config.endpoint,
+        input: {
+          Bucket: putInput.Bucket,
+          Key: putInput.Key,
+          ContentType: putInput.ContentType,
+          BodyBytes: Buffer.isBuffer(putInput.Body) ? putInput.Body.length : null
+        },
+        errorName: err && err.name,
+        errorCode: err && (err.Code || err.code),
+        errorMessage: err && err.message,
+        httpStatusCode: err && err.$metadata ? err.$metadata.httpStatusCode : undefined,
+        requestId: err && err.$metadata ? err.$metadata.requestId : undefined
+      });
+      throw err;
+    }
 
     return {
       url: `${r2Config.publicUrl}/${filename}`,
