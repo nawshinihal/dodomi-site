@@ -440,6 +440,7 @@ router.post("/upload-image", (req, res, next) => {
         thumbnailUrl: result.thumbnailUrl,
         thumbSizeKb: result.thumbSizeKb,
         mainSizeKb: result.mainSizeKb,
+        storage: result.storage,
         product: updatedProduct
       });
     } catch (err) {

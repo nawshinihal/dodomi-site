@@ -22,7 +22,10 @@ async function run() {
     }
     const input = await fs.promises.readFile(srcPath);
     const origKb = Math.round((input.length / 1024) * 10) / 10;
-    const result = await generateWebpPair(input, item.baseName, { autoRotate: false });
+    const result = await generateWebpPair(input, item.baseName, {
+      autoRotate: false,
+      forceLocal: true
+    });
     console.log(
       `[optimize] ${item.source} (${origKb} KB) -> ` +
         `${result.thumbFilename} (${result.thumbSizeKb} KB, q=${result.thumbQuality}) | ` +

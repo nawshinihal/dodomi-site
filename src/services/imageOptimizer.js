@@ -1,9 +1,8 @@
 "use strict";
 
-const fs = require("fs");
-const path = require("path");
+const { LOCAL_IMAGES_DIR, saveImageAsset } = require("./storage");
 
-const IMAGES_DIR = path.join(__dirname, "..", "..", "public", "images");
+const IMAGES_DIR = LOCAL_IMAGES_DIR;
 
 let sharpInstance = null;
 let sharpLoadAttempted = false;
@@ -36,22 +35,24 @@ function sanitizeBaseName(name) {
   return cleaned || "product";
 }
 
-function detectExtension(mimeType, buffer) {
+function detectFormat(mimeType, buffer) {
   const mime = String(mimeType || "").toLowerCase();
-  if (mime.includes("webp")) return ".webp";
-  if (mime.includes("png")) return ".png";
-  if (mime.includes("avif")) return ".avif";
-  if (mime.includes("jpeg") || mime.includes("jpg")) return ".jpg";
+  if (mime.includes("webp")) return { ext: ".webp", contentType: "image/webp" };
+  if (mime.includes("png")) return { ext: ".png", contentType: "image/png" };
+  if (mime.includes("avif")) return { ext: ".avif", contentType: "image/avif" };
+  if (mime.includes("jpeg") || mime.includes("jpg")) {
+    return { ext: ".jpg", contentType: "image/jpeg" };
+  }
 
   if (Buffer.isBuffer(buffer) && buffer.length >= 12) {
     if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) {
-      return ".png";
+      return { ext: ".png", contentType: "image/png" };
     }
     if (buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP") {
-      return ".webp";
+      return { ext: ".webp", contentType: "image/webp" };
     }
   }
-  return ".jpg";
+  return { ext: ".jpg", contentType: "image/jpeg" };
 }
 
 /**
@@ -93,32 +94,31 @@ async function encodeWebpTarget(
 }
 
 /**
- * Generates an optimized WebP pair in public/images/:
+ * Generates an optimized WebP pair and stores it in Cloudflare R2 (or local
+ * public/images/ when R2 env vars are missing or options.forceLocal is true):
  *   - <baseName>-thumb.webp (~450px wide, targeting <= 60 KB)
  *   - <baseName>-main.webp  (~1400px wide, targeting <= 400 KB)
  * Falls back cleanly to saving the original uploaded file if sharp is unavailable.
  */
 async function generateWebpPair(inputBuffer, baseName, options = {}) {
   const autoRotate = options.autoRotate !== false;
-  if (!fs.existsSync(IMAGES_DIR)) {
-    fs.mkdirSync(IMAGES_DIR, { recursive: true });
-  }
-
+  const forceLocal = Boolean(options.forceLocal);
   const safeBase = sanitizeBaseName(baseName);
   const sharp = getSharp();
 
   if (!sharp) {
-    const ext = detectExtension(options.mimeType, inputBuffer);
-    const filename = `${safeBase}${ext}`;
-    await fs.promises.writeFile(path.join(IMAGES_DIR, filename), inputBuffer);
+    const fmt = detectFormat(options.mimeType, inputBuffer);
+    const filename = `${safeBase}${fmt.ext}`;
+    const saved = await saveImageAsset(filename, inputBuffer, fmt.contentType, { forceLocal });
     const sizeKb = Math.round((inputBuffer.length / 1024) * 10) / 10;
     return {
-      thumbnailUrl: `/images/${filename}`,
-      imageUrl: `/images/${filename}`,
+      thumbnailUrl: saved.url,
+      imageUrl: saved.url,
       thumbFilename: filename,
       mainFilename: filename,
       thumbSizeKb: sizeKb,
       mainSizeKb: sizeKb,
+      storage: saved.storage,
       fallback: true,
       fallbackReason: sharpLoadError ? sharpLoadError.message : "sharp unavailable"
     };
@@ -144,20 +144,21 @@ async function generateWebpPair(inputBuffer, baseName, options = {}) {
     })
   ]);
 
-  await Promise.all([
-    fs.promises.writeFile(path.join(IMAGES_DIR, thumbFilename), thumbResult.buffer),
-    fs.promises.writeFile(path.join(IMAGES_DIR, mainFilename), mainResult.buffer)
+  const [savedThumb, savedMain] = await Promise.all([
+    saveImageAsset(thumbFilename, thumbResult.buffer, "image/webp", { forceLocal }),
+    saveImageAsset(mainFilename, mainResult.buffer, "image/webp", { forceLocal })
   ]);
 
   return {
-    thumbnailUrl: `/images/${thumbFilename}`,
-    imageUrl: `/images/${mainFilename}`,
+    thumbnailUrl: savedThumb.url,
+    imageUrl: savedMain.url,
     thumbFilename,
     mainFilename,
     thumbSizeKb: Math.round((thumbResult.buffer.length / 1024) * 10) / 10,
     mainSizeKb: Math.round((mainResult.buffer.length / 1024) * 10) / 10,
     thumbQuality: thumbResult.quality,
     mainQuality: mainResult.quality,
+    storage: savedMain.storage,
     fallback: false
   };
 }
