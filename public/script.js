@@ -1,0 +1,1850 @@
+/* ==========================================================================
+   DODOMI VENTURES LIMITED (DVL) — Storefront, Cart, Checkout & Invoice JS
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------------
+     Fallback Catalog & Store Config (Replaced live by /api/products & /api/config)
+     ------------------------------------------------------------------------ */
+  var FALLBACK_CONFIG = {
+    currency: "BDT",
+    currencySymbol: "৳",
+    bkashNumber: "01XXXXXXXXX (Set BKASH_NUMBER)",
+    bkashAccountType: "Personal (Send Money)",
+    deliveryZones: [
+      { id: "inside_rajshahi", label: "Inside Rajshahi", fee: 70 },
+      { id: "outside_rajshahi", label: "Outside Rajshahi", fee: 130 }
+    ]
+  };
+
+  var FALLBACK_PRODUCTS = [
+    {
+      id: 1,
+      sku: "DGD-001",
+      slug: "cat-litter",
+      groupKey: "cat-litter",
+      name: "Dodomi Cat Litter",
+      variantLabel: null,
+      category: "CAT LITTER",
+      sizeLabel: "10L Pack",
+      price: 650,
+      stockQty: 50,
+      imageUrl: "/images/cat-litter-main.webp",
+      thumbnailUrl: "/images/cat-litter-thumb.webp",
+      imageTransform: "none",
+      summary:
+        "Premium 10L natural bentonite cat litter engineered for rapid clumping, low airborne dust, and strong everyday odor control.",
+      compositionLabel: "Material & Highlights",
+      composition:
+        "100% natural bentonite clay granules processed for rapid moisture absorption, reduced dust dispersion, antibacterial hygiene, and long-lasting deodorization.",
+      usageLabel: "Usage & Care Guide",
+      usageGuide:
+        "Pour a 6–8 cm layer of Dodomi Cat Litter into a clean, dry litter tray. Scoop solid clumps daily and top up with fresh litter to maintain depth. Refresh the entire tray periodically for best odor control.",
+      specs: [
+        { label: "Volume", value: "10L Bag" },
+        { label: "Material", value: "Natural Bentonite" },
+        { label: "Performance", value: "Low Dust" }
+      ],
+      benefits: [
+        "Fast-clumping granules lock moisture quickly for clean, effortless scooping",
+        "Low-dust natural bentonite helps keep paws, floors, and airways clean",
+        "Strong deodorization and antibacterial formula controls litter box odors"
+      ],
+      sortOrder: 10
+    },
+    {
+      id: 2,
+      sku: "DGD-002-TUNA",
+      slug: "cat-treats-tuna",
+      groupKey: "cat-treats",
+      name: "Dodomi Cat Treats",
+      variantLabel: "Tuna",
+      category: "LICKABLE CAT TREATS",
+      sizeLabel: "15g Sachet",
+      price: 180,
+      stockQty: 50,
+      imageUrl: "/images/cat-treats-tuna-main.webp",
+      thumbnailUrl: "/images/cat-treats-tuna-thumb.webp",
+      imageTransform: "flip-180",
+      summary:
+        "Tuna (15g) — High-nutrition creamy lickable cat treat formulated for hair & skin support.",
+      compositionLabel: "Flavor Profile & Nutrition",
+      composition:
+        "Creamy Tuna lickable cat treat (15g) made with savory tuna puree and skin-and-coat supporting nutrients for daily rewarding and bonding.",
+      usageLabel: "Feeding Guide",
+      usageGuide:
+        "Tear open the top of the 15g sachet and squeeze gently to feed directly by hand, serve in a clean dish, or drizzle over dry food.",
+      specs: [
+        { label: "Flavor", value: "Tuna" },
+        { label: "Net Weight", value: "15g Sachet" },
+        { label: "Focus", value: "Hair & Skin" }
+      ],
+      benefits: [
+        "High-nutrition tuna recipe loved by picky eaters and indoor cats alike",
+        "Formulated to support soft, shiny fur and everyday skin health",
+        "Smooth lickable puree helps encourage hydration alongside daily meals"
+      ],
+      sortOrder: 20
+    },
+    {
+      id: 3,
+      sku: "DGD-002-CHICKEN",
+      slug: "cat-treats-chicken",
+      groupKey: "cat-treats",
+      name: "Dodomi Cat Treats",
+      variantLabel: "Chicken",
+      category: "LICKABLE CAT TREATS",
+      sizeLabel: "15g Sachet",
+      price: 180,
+      stockQty: 50,
+      imageUrl: "/images/cat-treats-chicken-main.webp",
+      thumbnailUrl: "/images/cat-treats-chicken-thumb.webp",
+      imageTransform: "none",
+      summary:
+        "Chicken (15g) — Digestible protein lickable cat treat crafted for gentle intestinal support.",
+      compositionLabel: "Flavor Profile & Nutrition",
+      composition:
+        "Creamy Chicken lickable cat treat (15g) crafted with tender, digestible chicken protein tailored for gentle intestinal support and high palatability.",
+      usageLabel: "Feeding Guide",
+      usageGuide:
+        "Tear open the 15g stick and serve directly by hand, on a plate, or mixed into regular meals.",
+      specs: [
+        { label: "Flavor", value: "Chicken" },
+        { label: "Net Weight", value: "15g Sachet" },
+        { label: "Focus", value: "Digestion" }
+      ],
+      benefits: [
+        "Gentle, easily digestible chicken protein suitable for sensitive stomachs",
+        "Formulated to provide everyday intestinal and digestive support",
+        "Portion-controlled 15g sachet stays fresh with zero mess"
+      ],
+      sortOrder: 21
+    },
+    {
+      id: 4,
+      sku: "DGD-002-SALMON",
+      slug: "cat-treats-salmon",
+      groupKey: "cat-treats",
+      name: "Dodomi Cat Treats",
+      variantLabel: "Salmon",
+      category: "LICKABLE CAT TREATS",
+      sizeLabel: "15g Sachet",
+      price: 180,
+      stockQty: 50,
+      imageUrl: "/images/cat-treats-salmon-main.webp",
+      thumbnailUrl: "/images/cat-treats-salmon-thumb.webp",
+      imageTransform: "none",
+      summary:
+        "Salmon (15g) — Omega-3 rich lickable cat treat formulated for daily immune support.",
+      compositionLabel: "Flavor Profile & Nutrition",
+      composition:
+        "Creamy Salmon lickable cat treat (15g) rich in Omega-3 fatty acids to support natural immunity, healthy skin, and everyday feline energy.",
+      usageLabel: "Feeding Guide",
+      usageGuide:
+        "Open the 15g sachet and squeeze slowly for hand-feeding, or serve over kibble as an appetizing topper.",
+      specs: [
+        { label: "Flavor", value: "Salmon" },
+        { label: "Net Weight", value: "15g Sachet" },
+        { label: "Focus", value: "Immune & Omega-3" }
+      ],
+      benefits: [
+        "Naturally rich in Omega-3 fatty acids to support healthy immune function",
+        "Creamy salmon taste cats eagerly lick straight from the sachet",
+        "Convenient 15g single-serve pack for home or travel"
+      ],
+      sortOrder: 22
+    },
+    {
+      id: 5,
+      sku: "DGD-003",
+      slug: "cat-wet-food",
+      groupKey: "cat-wet-food",
+      name: "Dodomi Cat Wet Food",
+      variantLabel: null,
+      category: "DAILY WET FOOD",
+      sizeLabel: "85g Pouch",
+      price: 140,
+      stockQty: 50,
+      imageUrl: "/images/cat-wet-food-main.webp",
+      thumbnailUrl: "/images/cat-wet-food-thumb.webp",
+      imageTransform: "rotate-90",
+      summary:
+        "Moisture-rich, balanced daily wet food made with real fish in savory jelly to keep adult cats hydrated, nourished, and satisfied.",
+      compositionLabel: "Nutrition & Highlights",
+      composition:
+        "Real tuna in tender savory jelly formulated for adult cats to provide complete daily nourishment, essential moisture, and heart and brain support.",
+      usageLabel: "Feeding Guide",
+      usageGuide:
+        "Serve at room temperature straight from the 85g pouch as a complete meal or alongside dry kibble. Refrigerate any unused portion and use within 48 hours.",
+      specs: [
+        { label: "Net Weight", value: "85g Pouch" },
+        { label: "Recipe", value: "Tuna in Jelly" },
+        { label: "Life Stage", value: "Adult Cats" }
+      ],
+      benefits: [
+        "Moisture-rich jelly formula helps support healthy daily hydration",
+        "Balanced daily nutrition made with real tuna for adult cats",
+        "Formulated to support healthy heart function and cognitive wellness"
+      ],
+      sortOrder: 30
+    },
+    {
+      id: 6,
+      sku: "DGD-004",
+      slug: "cat-wet-snack",
+      groupKey: "cat-wet-snack",
+      name: "Dodomi Cat Wet Snack",
+      variantLabel: null,
+      category: "WET SNACK REWARD",
+      sizeLabel: "100g Spout",
+      price: 160,
+      stockQty: 50,
+      imageUrl: "/images/cat-wet-snack-main.webp",
+      thumbnailUrl: "/images/cat-wet-snack-thumb.webp",
+      imageTransform: "rotate-90",
+      summary:
+        "Creamy, high-palatability wet snack reward in a convenient resealable 100g spout pouch for effortless hand-feeding, training, or meal topping.",
+      compositionLabel: "Snack Profile & Care",
+      composition:
+        "High-protein 100% natural creamy tuna wet snack (100g) crafted to support digestive comfort, healthy fur, and urinary tract wellness.",
+      usageLabel: "Serving & Storage",
+      usageGuide:
+        "Unscrew the spout cap and squeeze onto a spoon, dish, or directly over meals. Reseal tightly after opening, refrigerate, and consume within 2–3 days.",
+      specs: [
+        { label: "Net Weight", value: "100g Spout" },
+        { label: "Flavor", value: "Tuna" },
+        { label: "Formula", value: "High Protein" }
+      ],
+      benefits: [
+        "Rich, creamy tuna texture cats love for bonding and reward moments",
+        "High-protein 100% natural recipe supporting coat, digestion & urinary care",
+        "Twist-cap spout keeps portions fresh between servings with zero mess"
+      ],
+      sortOrder: 40
+    }
+  ];
+
+  /* ------------------------------------------------------------------------
+     State
+     ------------------------------------------------------------------------ */
+  var storeConfig = FALLBACK_CONFIG;
+  var productsList = FALLBACK_PRODUCTS.slice();
+  var productsById = new Map();
+  var groupedProducts = [];
+  var selectedVariantByGroup = {};
+  var cart = []; // [{ productId, quantity }]
+  var activeInvoiceOrder = null;
+  var activeInvoicePhone = "";
+  var toastTimer = null;
+
+  var CART_STORAGE_KEY = "dodomi_dvl_cart_v1";
+
+  function formatBDT(amount) {
+    return "৳" + Number(amount || 0).toLocaleString("en-BD");
+  }
+
+  function normalizeBDPhone(raw) {
+    var digits = String(raw || "").replace(/[^\d]/g, "");
+    if (digits.indexOf("8801") === 0 && digits.length === 13) {
+      return digits.slice(2);
+    }
+    if (digits.indexOf("88001") === 0 && digits.length === 14) {
+      return digits.slice(3);
+    }
+    if (digits.indexOf("881") === 0 && digits.length === 12) {
+      return "0" + digits.slice(2);
+    }
+    if (digits.indexOf("1") === 0 && digits.length === 10) {
+      return "0" + digits;
+    }
+    return digits;
+  }
+
+  function resolveImageUrl(url) {
+    if (!url) return "";
+    if (window.location.protocol === "file:" && url.startsWith("/")) {
+      return url.slice(1);
+    }
+    return url;
+  }
+
+  function applyImageTransform(imgEl, transform) {
+    imgEl.classList.remove("is-flipped", "is-rotated-cw");
+    if (transform === "flip-180") imgEl.classList.add("is-flipped");
+    if (transform === "rotate-90") imgEl.classList.add("is-rotated-cw");
+  }
+
+  function formatStockInfo(stockQty) {
+    if (stockQty <= 0) return { text: "Out of Stock", cls: "is-out", available: false };
+    if (stockQty <= 5) return { text: "Only " + stockQty + " Left", cls: "is-low", available: true };
+    return { text: "In Stock (" + stockQty + ")", cls: "is-in", available: true };
+  }
+
+  function formatStatusLabel(status) {
+    return String(status || "")
+      .replace(/_/g, " ")
+      .toUpperCase();
+  }
+
+  function getDeliveryZone(zoneId) {
+    var zones = storeConfig.deliveryZones || FALLBACK_CONFIG.deliveryZones;
+    for (var i = 0; i < zones.length; i++) {
+      if (zones[i].id === zoneId) return zones[i];
+    }
+    return zones[0];
+  }
+
+  function rebuildProductIndex() {
+    productsById = new Map();
+    var groupMap = new Map();
+
+    productsList.forEach(function (p) {
+      productsById.set(p.id, p);
+      if (!groupMap.has(p.groupKey)) {
+        groupMap.set(p.groupKey, []);
+      }
+      groupMap.get(p.groupKey).push(p);
+    });
+
+    groupedProducts = Array.from(groupMap.entries()).map(function (entry) {
+      var groupKey = entry[0];
+      var variants = entry[1];
+      if (
+        !selectedVariantByGroup[groupKey] ||
+        !variants.some(function (v) {
+          return v.id === selectedVariantByGroup[groupKey];
+        })
+      ) {
+        selectedVariantByGroup[groupKey] = variants[0].id;
+      }
+      return { groupKey: groupKey, variants: variants };
+    });
+  }
+
+  function loadCartFromStorage() {
+    try {
+      var raw = window.localStorage.getItem(CART_STORAGE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        cart = parsed.filter(function (item) {
+          return (
+            item &&
+            Number.isInteger(item.productId) &&
+            Number.isInteger(item.quantity) &&
+            item.quantity > 0
+          );
+        });
+      }
+    } catch (e) {
+      cart = [];
+    }
+  }
+
+  function saveCartToStorage() {
+    try {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch (e) {
+      // ignore storage quota issues
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Toast Notification
+     ------------------------------------------------------------------------ */
+  var toastEl = document.getElementById("toast");
+  var toastMessageEl = document.getElementById("toast-message");
+  var toastCartBtn = document.getElementById("toast-cart-btn");
+
+  function showToast(message, showCartLink) {
+    if (!toastEl || !toastMessageEl) return;
+    toastMessageEl.textContent = message;
+    if (toastCartBtn) {
+      toastCartBtn.hidden = showCartLink === false;
+    }
+    toastEl.hidden = false;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      toastEl.hidden = true;
+    }, 3400);
+  }
+
+  if (toastCartBtn) {
+    toastCartBtn.addEventListener("click", function () {
+      if (toastEl) toastEl.hidden = true;
+      openCartDrawer("cart");
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Mobile Navigation & Active Section Tracking
+     ------------------------------------------------------------------------ */
+  var navToggle = document.querySelector(".nav-toggle");
+  var primaryNav = document.getElementById("primary-nav");
+  var navLinks = document.querySelectorAll(".site-nav a.nav-link");
+
+  function setMenuOpen(isOpen) {
+    if (!navToggle || !primaryNav) return;
+    navToggle.setAttribute("aria-expanded", String(isOpen));
+    primaryNav.classList.toggle("is-open", isOpen);
+  }
+
+  if (navToggle && primaryNav) {
+    navToggle.addEventListener("click", function () {
+      var expanded = navToggle.getAttribute("aria-expanded") === "true";
+      setMenuOpen(!expanded);
+    });
+
+    navLinks.forEach(function (link) {
+      link.addEventListener("click", function () {
+        setMenuOpen(false);
+      });
+    });
+  }
+
+  var observedSections = ["labs", "goods", "contact"]
+    .map(function (id) {
+      return document.getElementById(id);
+    })
+    .filter(Boolean);
+
+  if ("IntersectionObserver" in window && observedSections.length > 0) {
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var targetId = "#" + entry.target.id;
+          navLinks.forEach(function (link) {
+            link.classList.toggle("is-active", link.getAttribute("href") === targetId);
+          });
+        });
+      },
+      { rootMargin: "-35% 0px -50% 0px", threshold: 0 }
+    );
+    observedSections.forEach(function (sec) {
+      observer.observe(sec);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Render Dodomi GOODS Grid (4 Cards / 6 SKUs grouped by groupKey)
+     ------------------------------------------------------------------------ */
+  var goodsGrid = document.getElementById("goods-grid");
+
+  function renderGoodsGrid() {
+    if (!goodsGrid) return;
+    goodsGrid.textContent = "";
+
+    groupedProducts.forEach(function (group) {
+      var activeId = selectedVariantByGroup[group.groupKey];
+      var activeProduct =
+        group.variants.find(function (v) {
+          return v.id === activeId;
+        }) || group.variants[0];
+      var hasVariants = group.variants.length > 1;
+      var stockInfo = formatStockInfo(activeProduct.stockQty);
+
+      var card = document.createElement("article");
+      card.className = "product-card";
+      card.setAttribute("data-group-key", group.groupKey);
+
+      // Media panel
+      var mediaPanel = document.createElement("div");
+      mediaPanel.className = "product-media-panel";
+
+      var metaTop = document.createElement("div");
+      metaTop.className = "pack-meta-top";
+      var skuSpan = document.createElement("span");
+      skuSpan.className = "pack-sku";
+      skuSpan.textContent = activeProduct.sku;
+      var badgeSpan = document.createElement("span");
+      badgeSpan.className = "pack-badge";
+      badgeSpan.textContent = hasVariants
+        ? group.variants.length + " FLAVORS"
+        : activeProduct.sizeLabel.toUpperCase();
+      metaTop.appendChild(skuSpan);
+      metaTop.appendChild(badgeSpan);
+      mediaPanel.appendChild(metaTop);
+
+      var stage = document.createElement("div");
+      stage.className = "product-photo-stage";
+      var img = document.createElement("img");
+      img.className = "product-photo";
+      img.src = resolveImageUrl(activeProduct.thumbnailUrl || activeProduct.imageUrl);
+      img.alt =
+        activeProduct.name +
+        (activeProduct.variantLabel ? " — " + activeProduct.variantLabel : "");
+      img.loading = "lazy";
+      applyImageTransform(img, activeProduct.imageTransform);
+      stage.appendChild(img);
+      mediaPanel.appendChild(stage);
+
+      if (hasVariants) {
+        var switcher = document.createElement("div");
+        switcher.className = "flavor-switcher";
+        switcher.setAttribute("role", "tablist");
+        switcher.setAttribute("aria-label", "Select " + activeProduct.name + " flavor");
+
+        group.variants.forEach(function (variant) {
+          var isSelected = variant.id === activeProduct.id;
+          var tabBtn = document.createElement("button");
+          tabBtn.type = "button";
+          tabBtn.className = "flavor-tab" + (isSelected ? " is-active" : "");
+          tabBtn.setAttribute("role", "tab");
+          tabBtn.setAttribute("aria-selected", String(isSelected));
+
+          var thumb = document.createElement("img");
+          thumb.src = resolveImageUrl(variant.thumbnailUrl || variant.imageUrl);
+          thumb.alt = "";
+          thumb.className = "flavor-thumb";
+          applyImageTransform(thumb, variant.imageTransform);
+          thumb.setAttribute("aria-hidden", "true");
+
+          var label = document.createElement("span");
+          label.className = "flavor-tab-name";
+          label.textContent = variant.variantLabel || variant.sizeLabel;
+
+          tabBtn.appendChild(thumb);
+          tabBtn.appendChild(label);
+
+          tabBtn.addEventListener("click", function () {
+            selectedVariantByGroup[group.groupKey] = variant.id;
+            renderGoodsGrid();
+          });
+
+          switcher.appendChild(tabBtn);
+        });
+
+        mediaPanel.appendChild(switcher);
+      } else {
+        var metaBottom = document.createElement("div");
+        metaBottom.className = "pack-meta-bottom";
+        var leftMeta = document.createElement("span");
+        leftMeta.textContent = activeProduct.category;
+        var rightMeta = document.createElement("span");
+        rightMeta.textContent = activeProduct.sizeLabel.toUpperCase();
+        metaBottom.appendChild(leftMeta);
+        metaBottom.appendChild(rightMeta);
+        mediaPanel.appendChild(metaBottom);
+      }
+
+      card.appendChild(mediaPanel);
+
+      // Card body
+      var body = document.createElement("div");
+      body.className = "product-body";
+
+      var header = document.createElement("div");
+      header.className = "product-header";
+
+      var titleWrap = document.createElement("div");
+      var typeP = document.createElement("p");
+      typeP.className = "product-type";
+      typeP.textContent = activeProduct.category;
+      var titleH3 = document.createElement("h3");
+      titleH3.className = "product-title";
+      titleH3.textContent =
+        activeProduct.name +
+        (activeProduct.variantLabel ? " — " + activeProduct.variantLabel : "");
+      titleWrap.appendChild(typeP);
+      titleWrap.appendChild(titleH3);
+
+      var priceBlock = document.createElement("div");
+      priceBlock.className = "product-price-block";
+      var priceSpan = document.createElement("span");
+      priceSpan.className = "product-price-bdt";
+      priceSpan.textContent = formatBDT(activeProduct.price);
+      var stockSpan = document.createElement("span");
+      stockSpan.className = "stock-badge " + stockInfo.cls;
+      stockSpan.textContent = stockInfo.text;
+      priceBlock.appendChild(priceSpan);
+      priceBlock.appendChild(stockSpan);
+
+      header.appendChild(titleWrap);
+      header.appendChild(priceBlock);
+      body.appendChild(header);
+
+      var summaryP = document.createElement("p");
+      summaryP.className = "product-summary";
+      summaryP.textContent = activeProduct.summary;
+      body.appendChild(summaryP);
+
+      var ul = document.createElement("ul");
+      ul.className = "benefit-list";
+      (activeProduct.benefits || []).slice(0, 3).forEach(function (b) {
+        var li = document.createElement("li");
+        li.textContent = b;
+        ul.appendChild(li);
+      });
+      body.appendChild(ul);
+
+      var actions = document.createElement("div");
+      actions.className = "product-actions-dual";
+
+      var addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "btn btn-primary";
+      addBtn.disabled = !stockInfo.available;
+      addBtn.textContent = stockInfo.available ? "Add to Cart" : "Out of Stock";
+      addBtn.addEventListener("click", function () {
+        addToCart(activeProduct.id, 1);
+      });
+
+      var detailsBtn = document.createElement("button");
+      detailsBtn.type = "button";
+      detailsBtn.className = "btn btn-outline";
+      detailsBtn.textContent = "View Details";
+      detailsBtn.addEventListener("click", function () {
+        openProductDrawer(group.groupKey, detailsBtn);
+      });
+
+      actions.appendChild(addBtn);
+      actions.appendChild(detailsBtn);
+      body.appendChild(actions);
+
+      card.appendChild(body);
+      goodsGrid.appendChild(card);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Product Details Drawer
+     ------------------------------------------------------------------------ */
+  var productDrawerBackdrop = document.getElementById("product-drawer-backdrop");
+  var productDrawer = document.getElementById("product-drawer");
+  var productDrawerClose = document.getElementById("drawer-close");
+  var drawerPhoto = document.getElementById("drawer-photo");
+  var drawerFlavors = document.getElementById("drawer-flavors");
+  var drawerSku = document.getElementById("drawer-sku");
+  var drawerCategory = document.getElementById("drawer-category");
+  var drawerTitle = document.getElementById("drawer-title");
+  var drawerPrice = document.getElementById("drawer-price");
+  var drawerStock = document.getElementById("drawer-stock");
+  var drawerSize = document.getElementById("drawer-size");
+  var drawerSubtitle = document.getElementById("drawer-subtitle");
+  var drawerSpecs = document.getElementById("drawer-specs");
+  var drawerBenefits = document.getElementById("drawer-benefits");
+  var drawerCompLabel = document.getElementById("drawer-composition-label");
+  var drawerComp = document.getElementById("drawer-composition");
+  var drawerUsageLabel = document.getElementById("drawer-usage-label");
+  var drawerUsage = document.getElementById("drawer-usage");
+  var drawerQtyDec = document.getElementById("drawer-qty-dec");
+  var drawerQtyInc = document.getElementById("drawer-qty-inc");
+  var drawerQtyVal = document.getElementById("drawer-qty-val");
+  var drawerAddCartBtn = document.getElementById("drawer-add-cart-btn");
+
+  var activeDrawerGroupKey = null;
+  var activeDrawerProduct = null;
+  var drawerQty = 1;
+  var lastProductTrigger = null;
+
+  function renderProductDrawer(groupKey) {
+    var group = groupedProducts.find(function (g) {
+      return g.groupKey === groupKey;
+    });
+    if (!group) return;
+
+    var activeId = selectedVariantByGroup[groupKey];
+    var product =
+      group.variants.find(function (v) {
+        return v.id === activeId;
+      }) || group.variants[0];
+
+    activeDrawerGroupKey = groupKey;
+    activeDrawerProduct = product;
+    drawerQty = 1;
+
+    var stockInfo = formatStockInfo(product.stockQty);
+
+    drawerSku.textContent = product.sku;
+    drawerCategory.textContent = product.category;
+    drawerTitle.textContent =
+      product.name + (product.variantLabel ? " — " + product.variantLabel : "");
+    drawerPrice.textContent = formatBDT(product.price);
+    drawerSize.textContent = product.sizeLabel;
+    drawerStock.textContent = stockInfo.text;
+    drawerStock.className = "stock-badge " + stockInfo.cls;
+    drawerSubtitle.textContent = product.summary;
+    drawerCompLabel.textContent = product.compositionLabel || "Product Details";
+    drawerComp.textContent = product.composition || "";
+    drawerUsageLabel.textContent = product.usageLabel || "Usage Guide";
+    drawerUsage.textContent = product.usageGuide || "";
+
+    drawerPhoto.src = resolveImageUrl(product.imageUrl);
+    drawerPhoto.alt = drawerTitle.textContent;
+    applyImageTransform(drawerPhoto, product.imageTransform);
+
+    // Flavor switcher if group has multiple variants
+    if (group.variants.length > 1) {
+      drawerFlavors.hidden = false;
+      drawerFlavors.textContent = "";
+      var switcher = document.createElement("div");
+      switcher.className = "flavor-switcher";
+      switcher.setAttribute("role", "tablist");
+
+      group.variants.forEach(function (variant) {
+        var isSelected = variant.id === product.id;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "flavor-tab" + (isSelected ? " is-active" : "");
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(isSelected));
+
+        var thumb = document.createElement("img");
+        thumb.src = resolveImageUrl(variant.thumbnailUrl || variant.imageUrl);
+        thumb.alt = "";
+        thumb.className = "flavor-thumb";
+        applyImageTransform(thumb, variant.imageTransform);
+        thumb.setAttribute("aria-hidden", "true");
+
+        var span = document.createElement("span");
+        span.className = "flavor-tab-name";
+        span.textContent = variant.variantLabel || variant.sizeLabel;
+
+        btn.appendChild(thumb);
+        btn.appendChild(span);
+
+        btn.addEventListener("click", function () {
+          selectedVariantByGroup[groupKey] = variant.id;
+          renderGoodsGrid();
+          renderProductDrawer(groupKey);
+        });
+
+        switcher.appendChild(btn);
+      });
+
+      drawerFlavors.appendChild(switcher);
+    } else {
+      drawerFlavors.hidden = true;
+      drawerFlavors.textContent = "";
+    }
+
+    // Specs bar
+    drawerSpecs.textContent = "";
+    (product.specs || []).forEach(function (s) {
+      var cell = document.createElement("div");
+      cell.className = "drawer-spec-cell";
+      var l = document.createElement("span");
+      l.className = "drawer-spec-label";
+      l.textContent = s.label;
+      var v = document.createElement("span");
+      v.className = "drawer-spec-val";
+      v.textContent = s.value;
+      cell.appendChild(l);
+      cell.appendChild(v);
+      drawerSpecs.appendChild(cell);
+    });
+
+    // Benefits
+    drawerBenefits.textContent = "";
+    (product.benefits || []).forEach(function (b) {
+      var li = document.createElement("li");
+      li.textContent = b;
+      drawerBenefits.appendChild(li);
+    });
+
+    updateDrawerQtyControls();
+  }
+
+  function updateDrawerQtyControls() {
+    if (!activeDrawerProduct) return;
+    var maxQty = Math.min(50, Math.max(0, activeDrawerProduct.stockQty));
+    if (drawerQty > maxQty && maxQty > 0) drawerQty = maxQty;
+    if (drawerQty < 1) drawerQty = 1;
+    drawerQtyVal.textContent = String(drawerQty);
+    drawerQtyDec.disabled = drawerQty <= 1 || maxQty === 0;
+    drawerQtyInc.disabled = drawerQty >= maxQty || maxQty === 0;
+    drawerAddCartBtn.disabled = maxQty === 0;
+    var labelSpan = drawerAddCartBtn.querySelector("span");
+    if (labelSpan) {
+      labelSpan.textContent =
+        maxQty === 0
+          ? "Out of Stock"
+          : "Add to Cart — " + formatBDT(activeDrawerProduct.price * drawerQty);
+    }
+  }
+
+  function openProductDrawer(groupKey, triggerEl) {
+    lastProductTrigger = triggerEl || null;
+    renderProductDrawer(groupKey);
+    productDrawerBackdrop.hidden = false;
+    productDrawerBackdrop.setAttribute("aria-hidden", "false");
+    document.body.classList.add("drawer-open");
+    window.requestAnimationFrame(function () {
+      productDrawerBackdrop.classList.add("is-open");
+      productDrawer.focus();
+    });
+  }
+
+  function closeProductDrawer(restoreFocus) {
+    if (!productDrawerBackdrop || productDrawerBackdrop.hidden) return;
+    productDrawerBackdrop.classList.remove("is-open");
+    productDrawerBackdrop.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("drawer-open");
+    window.setTimeout(function () {
+      productDrawerBackdrop.hidden = true;
+      if (restoreFocus && lastProductTrigger) lastProductTrigger.focus();
+    }, 220);
+  }
+
+  if (drawerQtyDec) {
+    drawerQtyDec.addEventListener("click", function () {
+      drawerQty = Math.max(1, drawerQty - 1);
+      updateDrawerQtyControls();
+    });
+  }
+
+  if (drawerQtyInc) {
+    drawerQtyInc.addEventListener("click", function () {
+      drawerQty += 1;
+      updateDrawerQtyControls();
+    });
+  }
+
+  if (drawerAddCartBtn) {
+    drawerAddCartBtn.addEventListener("click", function () {
+      if (!activeDrawerProduct) return;
+      addToCart(activeDrawerProduct.id, drawerQty);
+      closeProductDrawer(false);
+    });
+  }
+
+  if (productDrawerClose) {
+    productDrawerClose.addEventListener("click", function () {
+      closeProductDrawer(true);
+    });
+  }
+
+  if (productDrawerBackdrop) {
+    productDrawerBackdrop.addEventListener("click", function (e) {
+      if (e.target === productDrawerBackdrop) closeProductDrawer(true);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Cart Logic & Checkout Drawer
+     ------------------------------------------------------------------------ */
+  var cartCountEl = document.getElementById("cart-count");
+  var openCartBtn = document.getElementById("open-cart-btn");
+  var cartDrawerBackdrop = document.getElementById("cart-drawer-backdrop");
+  var cartDrawer = document.getElementById("cart-drawer");
+  var cartDrawerClose = document.getElementById("cart-drawer-close");
+  var cartStepBadge = document.getElementById("cart-step-badge");
+  var cartDrawerTitle = document.getElementById("cart-drawer-title");
+  var cartView = document.getElementById("cart-view");
+  var cartViewFooter = document.getElementById("cart-view-footer");
+  var checkoutView = document.getElementById("checkout-view");
+  var cartItemsList = document.getElementById("cart-items-list");
+  var cartEmptyState = document.getElementById("cart-empty-state");
+  var cartBrowseBtn = document.getElementById("cart-browse-btn");
+  var cartSubtotalEl = document.getElementById("cart-subtotal");
+  var proceedCheckoutBtn = document.getElementById("proceed-checkout-btn");
+  var backToCartBtn = document.getElementById("back-to-cart-btn");
+
+  var checkoutForm = document.getElementById("checkout-form");
+  var coZone = document.getElementById("co-zone");
+  var coSubtotal = document.getElementById("co-subtotal");
+  var coDeliveryLabel = document.getElementById("co-delivery-label");
+  var coDeliveryFee = document.getElementById("co-delivery-fee");
+  var coTotal = document.getElementById("co-total");
+  var checkoutBkashBox = document.getElementById("checkout-bkash-box");
+  var checkoutBkashNumber = document.getElementById("checkout-bkash-number");
+  var checkoutBkashType = document.getElementById("checkout-bkash-type");
+  var checkoutBkashTotal = document.getElementById("checkout-bkash-total");
+  var copyBkashCheckout = document.getElementById("copy-bkash-checkout");
+  var checkoutError = document.getElementById("checkout-error");
+  var placeOrderBtn = document.getElementById("place-order-btn");
+
+  function getCartSubtotal() {
+    var total = 0;
+    cart.forEach(function (item) {
+      var p = productsById.get(item.productId);
+      if (p) total += p.price * item.quantity;
+    });
+    return total;
+  }
+
+  function getCartTotalCount() {
+    return cart.reduce(function (sum, item) {
+      return sum + item.quantity;
+    }, 0);
+  }
+
+  function updateCartCountBadge() {
+    if (cartCountEl) {
+      cartCountEl.textContent = String(getCartTotalCount());
+    }
+  }
+
+  function addToCart(productId, quantity) {
+    var product = productsById.get(productId);
+    if (!product || product.stockQty <= 0) {
+      showToast("This item is currently out of stock.", false);
+      return;
+    }
+
+    var existing = cart.find(function (item) {
+      return item.productId === productId;
+    });
+
+    if (existing) {
+      var nextQty = Math.min(product.stockQty, Math.min(50, existing.quantity + quantity));
+      existing.quantity = nextQty;
+    } else {
+      cart.push({
+        productId: productId,
+        quantity: Math.min(product.stockQty, Math.min(50, quantity))
+      });
+    }
+
+    saveCartToStorage();
+    updateCartCountBadge();
+    renderCartItems();
+
+    var label = product.name + (product.variantLabel ? " (" + product.variantLabel + ")" : "");
+    showToast("Added " + label + " to cart.", true);
+  }
+
+  function setCartQuantity(productId, newQty) {
+    var product = productsById.get(productId);
+    if (!product) return;
+    if (newQty <= 0) {
+      cart = cart.filter(function (i) {
+        return i.productId !== productId;
+      });
+    } else {
+      var item = cart.find(function (i) {
+        return i.productId === productId;
+      });
+      if (item) {
+        item.quantity = Math.min(product.stockQty, Math.min(50, newQty));
+      }
+    }
+    saveCartToStorage();
+    updateCartCountBadge();
+    renderCartItems();
+    updateCheckoutTotals();
+  }
+
+  function renderCartItems() {
+    if (!cartItemsList) return;
+    // Remove stale products no longer in catalog
+    cart = cart.filter(function (item) {
+      return productsById.has(item.productId);
+    });
+
+    cartItemsList.textContent = "";
+    var isEmpty = cart.length === 0;
+    if (cartEmptyState) cartEmptyState.hidden = !isEmpty;
+    if (cartViewFooter) cartViewFooter.hidden = isEmpty;
+
+    cart.forEach(function (item) {
+      var product = productsById.get(item.productId);
+      if (!product) return;
+
+      var row = document.createElement("div");
+      row.className = "cart-item";
+
+      var thumbWrap = document.createElement("div");
+      thumbWrap.className = "cart-item-thumb-wrap";
+      var img = document.createElement("img");
+      img.className = "cart-item-thumb";
+      img.src = resolveImageUrl(product.thumbnailUrl || product.imageUrl);
+      img.alt = product.name;
+      applyImageTransform(img, product.imageTransform);
+      thumbWrap.appendChild(img);
+
+      var info = document.createElement("div");
+      info.className = "cart-item-info";
+
+      var top = document.createElement("div");
+      top.className = "cart-item-top";
+      var titleDiv = document.createElement("div");
+      var h4 = document.createElement("h4");
+      h4.className = "cart-item-name";
+      h4.textContent =
+        product.name + (product.variantLabel ? " — " + product.variantLabel : "");
+      var meta = document.createElement("span");
+      meta.className = "cart-item-meta";
+      meta.textContent = product.sizeLabel + " · " + formatBDT(product.price) + " each";
+      titleDiv.appendChild(h4);
+      titleDiv.appendChild(meta);
+
+      var removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "cart-item-remove";
+      removeBtn.textContent = "Remove";
+      removeBtn.addEventListener("click", function () {
+        setCartQuantity(product.id, 0);
+      });
+
+      top.appendChild(titleDiv);
+      top.appendChild(removeBtn);
+
+      var bottom = document.createElement("div");
+      bottom.className = "cart-item-bottom";
+
+      var qtyBox = document.createElement("div");
+      qtyBox.className = "cart-item-qty";
+      var dec = document.createElement("button");
+      dec.type = "button";
+      dec.textContent = "−";
+      dec.setAttribute("aria-label", "Decrease quantity");
+      dec.addEventListener("click", function () {
+        setCartQuantity(product.id, item.quantity - 1);
+      });
+      var qtySpan = document.createElement("span");
+      qtySpan.textContent = String(item.quantity);
+      var inc = document.createElement("button");
+      inc.type = "button";
+      inc.textContent = "+";
+      inc.setAttribute("aria-label", "Increase quantity");
+      inc.addEventListener("click", function () {
+        setCartQuantity(product.id, item.quantity + 1);
+      });
+      qtyBox.appendChild(dec);
+      qtyBox.appendChild(qtySpan);
+      qtyBox.appendChild(inc);
+
+      var lineTotal = document.createElement("span");
+      lineTotal.className = "cart-item-line-total";
+      lineTotal.textContent = formatBDT(product.price * item.quantity);
+
+      bottom.appendChild(qtyBox);
+      bottom.appendChild(lineTotal);
+
+      info.appendChild(top);
+      info.appendChild(bottom);
+
+      row.appendChild(thumbWrap);
+      row.appendChild(info);
+      cartItemsList.appendChild(row);
+    });
+
+    if (cartSubtotalEl) {
+      cartSubtotalEl.textContent = formatBDT(getCartSubtotal());
+    }
+  }
+
+  function showCartStep(step) {
+    var isCheckout = step === "checkout";
+    cartView.hidden = isCheckout;
+    cartViewFooter.hidden = isCheckout || cart.length === 0;
+    checkoutView.hidden = !isCheckout;
+    cartStepBadge.textContent = isCheckout ? "CHECKOUT" : "CART";
+    cartDrawerTitle.textContent = isCheckout ? "DELIVERY & PAYMENT" : "YOUR ORDER";
+    if (isCheckout) {
+      updateCheckoutTotals();
+      syncPaymentSelectionUI();
+    }
+  }
+
+  function openCartDrawer(step) {
+    renderCartItems();
+    showCartStep(step || "cart");
+    cartDrawerBackdrop.hidden = false;
+    cartDrawerBackdrop.setAttribute("aria-hidden", "false");
+    document.body.classList.add("drawer-open");
+    window.requestAnimationFrame(function () {
+      cartDrawerBackdrop.classList.add("is-open");
+      cartDrawer.focus();
+    });
+  }
+
+  function closeCartDrawer() {
+    if (!cartDrawerBackdrop || cartDrawerBackdrop.hidden) return;
+    cartDrawerBackdrop.classList.remove("is-open");
+    cartDrawerBackdrop.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("drawer-open");
+    window.setTimeout(function () {
+      cartDrawerBackdrop.hidden = true;
+    }, 220);
+  }
+
+  function getSelectedPaymentMethod() {
+    var checked = checkoutForm
+      ? checkoutForm.querySelector('input[name="paymentMethod"]:checked')
+      : null;
+    return checked ? checked.value : "cod";
+  }
+
+  function updateCheckoutTotals() {
+    var subtotal = getCartSubtotal();
+    var zone = getDeliveryZone(coZone ? coZone.value : "inside_rajshahi");
+    var total = subtotal + zone.fee;
+
+    if (coSubtotal) coSubtotal.textContent = formatBDT(subtotal);
+    if (coDeliveryLabel) coDeliveryLabel.textContent = "Delivery (" + zone.label + ")";
+    if (coDeliveryFee) coDeliveryFee.textContent = formatBDT(zone.fee);
+    if (coTotal) coTotal.textContent = formatBDT(total);
+    if (checkoutBkashTotal) checkoutBkashTotal.textContent = formatBDT(total);
+    if (checkoutBkashNumber) checkoutBkashNumber.textContent = storeConfig.bkashNumber;
+    if (checkoutBkashType) checkoutBkashType.textContent = storeConfig.bkashAccountType;
+  }
+
+  function syncPaymentSelectionUI() {
+    var method = getSelectedPaymentMethod();
+    document.querySelectorAll("[data-pay-card]").forEach(function (card) {
+      card.classList.toggle("is-selected", card.getAttribute("data-pay-card") === method);
+    });
+    if (checkoutBkashBox) {
+      checkoutBkashBox.hidden = method !== "bkash";
+    }
+  }
+
+  function copyTextToClipboard(text, btn) {
+    if (!text) return;
+    var done = function () {
+      if (!btn) return;
+      var orig = btn.textContent;
+      btn.textContent = "Copied";
+      window.setTimeout(function () {
+        btn.textContent = orig;
+      }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(done);
+    } else {
+      done();
+    }
+  }
+
+  if (openCartBtn) {
+    openCartBtn.addEventListener("click", function () {
+      openCartDrawer("cart");
+    });
+  }
+
+  if (cartDrawerClose) {
+    cartDrawerClose.addEventListener("click", closeCartDrawer);
+  }
+
+  if (cartDrawerBackdrop) {
+    cartDrawerBackdrop.addEventListener("click", function (e) {
+      if (e.target === cartDrawerBackdrop) closeCartDrawer();
+    });
+  }
+
+  if (cartBrowseBtn) {
+    cartBrowseBtn.addEventListener("click", function () {
+      closeCartDrawer();
+      var goodsSec = document.getElementById("goods");
+      if (goodsSec) goodsSec.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  if (proceedCheckoutBtn) {
+    proceedCheckoutBtn.addEventListener("click", function () {
+      if (cart.length === 0) return;
+      showCartStep("checkout");
+    });
+  }
+
+  if (backToCartBtn) {
+    backToCartBtn.addEventListener("click", function () {
+      showCartStep("cart");
+    });
+  }
+
+  if (coZone) {
+    coZone.addEventListener("change", updateCheckoutTotals);
+  }
+
+  if (checkoutForm) {
+    checkoutForm.querySelectorAll('input[name="paymentMethod"]').forEach(function (radio) {
+      radio.addEventListener("change", syncPaymentSelectionUI);
+    });
+
+    checkoutForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (checkoutError) {
+        checkoutError.className = "form-status";
+        checkoutError.textContent = "";
+      }
+
+      if (cart.length === 0) {
+        showCartStep("cart");
+        return;
+      }
+
+      var formData = new FormData(checkoutForm);
+      var payload = {
+        customerName: String(formData.get("customerName") || "").trim(),
+        customerPhone: normalizeBDPhone(formData.get("customerPhone")),
+        customerEmail: String(formData.get("customerEmail") || "").trim(),
+        shippingAddress: String(formData.get("shippingAddress") || "").trim(),
+        deliveryZone: String(formData.get("deliveryZone") || "inside_rajshahi"),
+        paymentMethod: getSelectedPaymentMethod(),
+        notes: String(formData.get("notes") || "").trim(),
+        items: cart.map(function (i) {
+          return { productId: i.productId, quantity: i.quantity };
+        })
+      };
+
+      if (payload.customerName.length < 2) {
+        showCheckoutError("Please enter your full name.");
+        return;
+      }
+      if (payload.customerPhone.replace(/[^\d]/g, "").length < 10) {
+        showCheckoutError("Please enter a valid 11-digit phone number.");
+        return;
+      }
+      if (payload.shippingAddress.length < 6) {
+        showCheckoutError("Please enter your full delivery address.");
+        return;
+      }
+
+      setPlaceOrderLoading(true);
+
+      fetch("/api/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify(payload)
+      })
+        .then(function (res) {
+          return res.json().then(function (data) {
+            return { ok: res.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (!result.ok) {
+            showCheckoutError(
+              (result.data && result.data.error) || "Could not place order. Please try again."
+            );
+            return;
+          }
+
+          // Success! Clear cart, refresh live stock, open Invoice / Confirmation Modal
+          cart = [];
+          saveCartToStorage();
+          updateCartCountBadge();
+          checkoutForm.reset();
+          closeCartDrawer();
+          fetchLiveProducts();
+
+          var order = result.data.order;
+          openInvoiceModal(order, order.customerPhone, true);
+        })
+        .catch(function () {
+          showCheckoutError(
+            "Unable to reach the server. Please check your connection or order via +8801585933836."
+          );
+        })
+        .finally(function () {
+          setPlaceOrderLoading(false);
+        });
+    });
+  }
+
+  function showCheckoutError(msg) {
+    if (!checkoutError) return;
+    checkoutError.className = "form-status is-error";
+    checkoutError.textContent = msg;
+  }
+
+  function setPlaceOrderLoading(isLoading) {
+    if (!placeOrderBtn) return;
+    placeOrderBtn.disabled = isLoading;
+    var span = placeOrderBtn.querySelector("span");
+    if (span) span.textContent = isLoading ? "Placing Order..." : "Place Order";
+  }
+
+  if (copyBkashCheckout) {
+    copyBkashCheckout.addEventListener("click", function () {
+      copyTextToClipboard(storeConfig.bkashNumber, copyBkashCheckout);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Track Order Modal
+     ------------------------------------------------------------------------ */
+  var trackBackdrop = document.getElementById("track-modal-backdrop");
+  var trackModal = document.getElementById("track-modal");
+  var trackClose = document.getElementById("track-modal-close");
+  var openTrackBtn = document.getElementById("open-track-btn");
+  var goodsTrackBtn = document.getElementById("goods-track-btn");
+  var trackForm = document.getElementById("track-order-form");
+  var trackOrderNumInput = document.getElementById("track-order-number");
+  var trackPhoneInput = document.getElementById("track-order-phone");
+  var trackError = document.getElementById("track-error");
+  var trackSubmitBtn = document.getElementById("track-submit-btn");
+
+  function openTrackModal() {
+    setMenuOpen(false);
+    if (trackError) {
+      trackError.className = "form-status";
+      trackError.textContent = "";
+    }
+    trackBackdrop.hidden = false;
+    trackBackdrop.setAttribute("aria-hidden", "false");
+    document.body.classList.add("drawer-open");
+    window.requestAnimationFrame(function () {
+      if (trackOrderNumInput) trackOrderNumInput.focus();
+    });
+  }
+
+  function closeTrackModal() {
+    if (!trackBackdrop || trackBackdrop.hidden) return;
+    trackBackdrop.hidden = true;
+    trackBackdrop.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("drawer-open");
+  }
+
+  if (openTrackBtn) openTrackBtn.addEventListener("click", openTrackModal);
+  if (goodsTrackBtn) goodsTrackBtn.addEventListener("click", openTrackModal);
+  if (trackClose) trackClose.addEventListener("click", closeTrackModal);
+  if (trackBackdrop) {
+    trackBackdrop.addEventListener("click", function (e) {
+      if (e.target === trackBackdrop) closeTrackModal();
+    });
+  }
+
+  if (trackForm) {
+    trackForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (trackError) {
+        trackError.className = "form-status";
+        trackError.textContent = "";
+      }
+
+      var orderNum = trackOrderNumInput.value.trim().toUpperCase();
+      var rawPhone = trackPhoneInput.value.trim();
+      var phone = normalizeBDPhone(rawPhone);
+
+      if (!orderNum || !phone) {
+        trackError.className = "form-status is-error";
+        trackError.textContent = "Please enter both your Order Number and Phone Number.";
+        return;
+      }
+
+      trackSubmitBtn.disabled = true;
+      var btnSpan = trackSubmitBtn.querySelector("span");
+      if (btnSpan) btnSpan.textContent = "Searching...";
+
+      var url =
+        "/api/orders/" +
+        encodeURIComponent(orderNum) +
+        "?phone=" +
+        encodeURIComponent(phone);
+
+      fetch(url, { headers: { Accept: "application/json" } })
+        .then(function (res) {
+          return res.json().then(function (data) {
+            return { ok: res.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (!result.ok) {
+            trackError.className = "form-status is-error";
+            trackError.textContent =
+              (result.data && result.data.error) || "Order not found.";
+            return;
+          }
+          closeTrackModal();
+          openInvoiceModal(result.data.order, phone, false);
+        })
+        .catch(function () {
+          trackError.className = "form-status is-error";
+          trackError.textContent = "Unable to connect to the server right now.";
+        })
+        .finally(function () {
+          trackSubmitBtn.disabled = false;
+          if (btnSpan) btnSpan.textContent = "Find Order";
+        });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Order Confirmation, bKash TrxID Verification & Printable Invoice Modal
+     ------------------------------------------------------------------------ */
+  var invoiceBackdrop = document.getElementById("invoice-modal-backdrop");
+  var invoiceModal = document.getElementById("invoice-modal");
+  var invoiceClose = document.getElementById("invoice-modal-close");
+  var printInvoiceBtn = document.getElementById("print-invoice-btn");
+  var invTopBadge = document.getElementById("inv-top-badge");
+  var invHeading = document.getElementById("invoice-modal-heading");
+
+  var bkashVerifyPanel = document.getElementById("bkash-verify-panel");
+  var invBkashNumber = document.getElementById("inv-bkash-number");
+  var invBkashType = document.getElementById("inv-bkash-type");
+  var invBkashAmount = document.getElementById("inv-bkash-amount");
+  var copyBkashInvoice = document.getElementById("copy-bkash-invoice");
+  var bkashVerifyForm = document.getElementById("bkash-verify-form");
+  var bkSenderInput = document.getElementById("bk-sender");
+  var bkTrxIdInput = document.getElementById("bk-trxid");
+  var bkAmountInput = document.getElementById("bk-amount");
+  var bkSubmitBtn = document.getElementById("bk-submit-btn");
+  var bkStatusEl = document.getElementById("bk-status");
+
+  var invOrderNumber = document.getElementById("inv-order-number");
+  var invDate = document.getElementById("inv-date");
+  var invOrderStatus = document.getElementById("inv-order-status");
+  var invPaymentStatus = document.getElementById("inv-payment-status");
+  var invCustName = document.getElementById("inv-cust-name");
+  var invCustPhone = document.getElementById("inv-cust-phone");
+  var invCustEmail = document.getElementById("inv-cust-email");
+  var invCustAddress = document.getElementById("inv-cust-address");
+  var invDeliveryZone = document.getElementById("inv-delivery-zone");
+  var invPayMethod = document.getElementById("inv-pay-method");
+  var invPayStatusText = document.getElementById("inv-pay-status-text");
+  var invTrxLine = document.getElementById("inv-trx-line");
+  var invNotesLine = document.getElementById("inv-notes-line");
+  var invItemsBody = document.getElementById("inv-items-body");
+  var invSubtotal = document.getElementById("inv-subtotal");
+  var invDeliveryRowLabel = document.getElementById("inv-delivery-row-label");
+  var invDeliveryFee = document.getElementById("inv-delivery-fee");
+  var invGrandTotal = document.getElementById("inv-grand-total");
+
+  function renderInvoiceOrder(order, isNewOrder) {
+    activeInvoiceOrder = order;
+
+    invTopBadge.textContent = isNewOrder ? "CONFIRMED" : "TRACKED";
+    invHeading.textContent = isNewOrder ? "ORDER PLACED — OFFICIAL INVOICE" : "ORDER STATUS & INVOICE";
+
+    invOrderNumber.textContent = order.orderNumber;
+    invDate.textContent = order.createdAt
+      ? new Date(order.createdAt).toLocaleString("en-GB", {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      : "";
+
+    invOrderStatus.textContent = "ORDER: " + formatStatusLabel(order.orderStatus);
+    invPaymentStatus.textContent = "PAYMENT: " + formatStatusLabel(order.paymentStatus);
+
+    invCustName.textContent = order.customerName;
+    invCustPhone.textContent = "Phone: " + order.customerPhone;
+    invCustEmail.textContent = order.customerEmail ? "Email: " + order.customerEmail : "";
+    invCustEmail.hidden = !order.customerEmail;
+    invCustAddress.textContent = order.shippingAddress;
+    invDeliveryZone.textContent = "ZONE: " + String(order.deliveryZoneLabel || order.deliveryZone).toUpperCase();
+
+    invPayMethod.textContent =
+      order.paymentMethod === "bkash" ? "bKash Send Money" : "Cash on Delivery (COD)";
+    invPayStatusText.textContent = formatStatusLabel(order.paymentStatus);
+
+    var latestVerif =
+      Array.isArray(order.paymentVerifications) && order.paymentVerifications.length > 0
+        ? order.paymentVerifications[0]
+        : null;
+
+    if (latestVerif) {
+      invTrxLine.hidden = false;
+      invTrxLine.textContent =
+        "bKash TrxID: " +
+        latestVerif.transactionId +
+        " (From " +
+        latestVerif.senderNumber +
+        " · " +
+        formatBDT(latestVerif.paidAmount) +
+        " · " +
+        formatStatusLabel(latestVerif.status) +
+        ")";
+    } else {
+      invTrxLine.hidden = true;
+      invTrxLine.textContent = "";
+    }
+
+    if (order.notes) {
+      invNotesLine.hidden = false;
+      invNotesLine.textContent = "Note: " + order.notes;
+    } else {
+      invNotesLine.hidden = true;
+      invNotesLine.textContent = "";
+    }
+
+    // Items table
+    invItemsBody.textContent = "";
+    (order.items || []).forEach(function (item) {
+      var tr = document.createElement("tr");
+
+      var tdSku = document.createElement("td");
+      tdSku.textContent = item.sku;
+      var tdName = document.createElement("td");
+      tdName.textContent = item.name;
+      var tdPrice = document.createElement("td");
+      tdPrice.className = "num";
+      tdPrice.textContent = formatBDT(item.unitPrice);
+      var tdQty = document.createElement("td");
+      tdQty.className = "num";
+      tdQty.textContent = String(item.quantity);
+      var tdTotal = document.createElement("td");
+      tdTotal.className = "num";
+      tdTotal.textContent = formatBDT(item.lineTotal);
+
+      tr.appendChild(tdSku);
+      tr.appendChild(tdName);
+      tr.appendChild(tdPrice);
+      tr.appendChild(tdQty);
+      tr.appendChild(tdTotal);
+      invItemsBody.appendChild(tr);
+    });
+
+    invSubtotal.textContent = formatBDT(order.subtotal);
+    invDeliveryRowLabel.textContent =
+      "Delivery (" + (order.deliveryZoneLabel || order.deliveryZone) + ")";
+    invDeliveryFee.textContent = formatBDT(order.deliveryFee);
+    invGrandTotal.textContent = formatBDT(order.totalAmount);
+
+    // Show bKash manual verification form only when bKash order still needs TrxID
+    var needsBkashProof =
+      order.paymentMethod === "bkash" &&
+      order.orderStatus !== "cancelled" &&
+      (order.paymentStatus === "pending" || order.paymentStatus === "rejected");
+
+    bkashVerifyPanel.hidden = !needsBkashProof;
+    if (needsBkashProof) {
+      invBkashNumber.textContent = storeConfig.bkashNumber;
+      invBkashType.textContent = storeConfig.bkashAccountType;
+      invBkashAmount.textContent = formatBDT(order.totalAmount);
+      bkSenderInput.value = order.customerPhone || "";
+      bkTrxIdInput.value = "";
+      bkAmountInput.value = String(order.totalAmount);
+      bkStatusEl.className = "form-status";
+      bkStatusEl.textContent =
+        order.paymentStatus === "rejected"
+          ? "Previous TrxID was rejected. Please verify details and resubmit."
+          : "";
+    }
+  }
+
+  function openInvoiceModal(order, phoneForAuth, isNewOrder) {
+    activeInvoicePhone = phoneForAuth || order.customerPhone || "";
+    renderInvoiceOrder(order, isNewOrder);
+    invoiceBackdrop.hidden = false;
+    invoiceBackdrop.setAttribute("aria-hidden", "false");
+    document.body.classList.add("drawer-open");
+    window.requestAnimationFrame(function () {
+      invoiceModal.focus();
+    });
+  }
+
+  function closeInvoiceModal() {
+    if (!invoiceBackdrop || invoiceBackdrop.hidden) return;
+    invoiceBackdrop.hidden = true;
+    invoiceBackdrop.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("drawer-open");
+  }
+
+  if (invoiceClose) invoiceClose.addEventListener("click", closeInvoiceModal);
+  if (invoiceBackdrop) {
+    invoiceBackdrop.addEventListener("click", function (e) {
+      if (e.target === invoiceBackdrop) closeInvoiceModal();
+    });
+  }
+
+  if (printInvoiceBtn) {
+    printInvoiceBtn.addEventListener("click", function () {
+      window.print();
+    });
+  }
+
+  if (copyBkashInvoice) {
+    copyBkashInvoice.addEventListener("click", function () {
+      copyTextToClipboard(storeConfig.bkashNumber, copyBkashInvoice);
+    });
+  }
+
+  if (bkashVerifyForm) {
+    bkashVerifyForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!activeInvoiceOrder) return;
+
+      bkStatusEl.className = "form-status";
+      bkStatusEl.textContent = "";
+
+      var payload = {
+        phone: normalizeBDPhone(activeInvoicePhone || activeInvoiceOrder.customerPhone),
+        senderNumber: normalizeBDPhone(bkSenderInput.value.trim()),
+        transactionId: bkTrxIdInput.value.trim().toUpperCase(),
+        paidAmount: Number.parseInt(bkAmountInput.value, 10)
+      };
+
+      if (!payload.senderNumber || !payload.transactionId || !payload.paidAmount) {
+        bkStatusEl.className = "form-status is-error";
+        bkStatusEl.textContent = "Please fill in Sender Number, TrxID, and Paid Amount.";
+        return;
+      }
+
+      bkSubmitBtn.disabled = true;
+      bkSubmitBtn.textContent = "Submitting...";
+
+      fetch(
+        "/api/orders/" +
+          encodeURIComponent(activeInvoiceOrder.orderNumber) +
+          "/payment-verification",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify(payload)
+        }
+      )
+        .then(function (res) {
+          return res.json().then(function (data) {
+            return { ok: res.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (!result.ok) {
+            bkStatusEl.className = "form-status is-error";
+            bkStatusEl.textContent =
+              (result.data && result.data.error) || "Could not submit TrxID.";
+            return;
+          }
+
+          activeInvoiceOrder.paymentStatus = "submitted";
+          activeInvoiceOrder.paymentVerifications = [result.data.verification].concat(
+            activeInvoiceOrder.paymentVerifications || []
+          );
+          renderInvoiceOrder(activeInvoiceOrder, false);
+          showToast("bKash TrxID submitted for verification.", false);
+        })
+        .catch(function () {
+          bkStatusEl.className = "form-status is-error";
+          bkStatusEl.textContent = "Network error while submitting TrxID. Please retry.";
+        })
+        .finally(function () {
+          bkSubmitBtn.disabled = false;
+          bkSubmitBtn.textContent = "Submit bKash TrxID";
+        });
+    });
+  }
+
+  // Global Escape handler for all overlays
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    if (invoiceBackdrop && !invoiceBackdrop.hidden) {
+      closeInvoiceModal();
+    } else if (trackBackdrop && !trackBackdrop.hidden) {
+      closeTrackModal();
+    } else if (cartDrawerBackdrop && !cartDrawerBackdrop.hidden) {
+      closeCartDrawer();
+    } else if (productDrawerBackdrop && !productDrawerBackdrop.hidden) {
+      closeProductDrawer(true);
+    } else if (primaryNav && primaryNav.classList.contains("is-open")) {
+      setMenuOpen(false);
+    }
+  });
+
+  /* ------------------------------------------------------------------------
+     Contact / Updates Form Validation & Formspree Submission (Preserved)
+     ------------------------------------------------------------------------ */
+  var contactForm = document.getElementById("contact-form");
+  var topicSelect = document.getElementById("topic-select");
+  var emailInput = document.getElementById("email-input");
+  var emailError = document.getElementById("email-error");
+  var formStatus = document.getElementById("form-status");
+  var submitBtn = document.getElementById("submit-btn");
+  var submitBtnLabel = submitBtn ? submitBtn.querySelector("span") : null;
+
+  var FORMSPREE_ENDPOINT = "https://formspree.io/f/xvkrkndl";
+  var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function clearFormStatus() {
+    if (!formStatus) return;
+    formStatus.classList.remove("is-success", "is-error");
+    formStatus.textContent = "";
+  }
+
+  function setSubmitting(isSubmitting) {
+    if (!submitBtn) return;
+    submitBtn.disabled = isSubmitting;
+    submitBtn.setAttribute("aria-busy", String(isSubmitting));
+    if (submitBtnLabel) {
+      submitBtnLabel.textContent = isSubmitting ? "Sending..." : "Submit Inquiry";
+    }
+  }
+
+  function validateEmail() {
+    if (!emailInput || !emailError) return true;
+    var value = emailInput.value.trim();
+
+    if (!value) {
+      emailInput.classList.add("is-invalid");
+      emailInput.setAttribute("aria-invalid", "true");
+      emailError.textContent = "Please enter your email address.";
+      return false;
+    }
+
+    if (!EMAIL_REGEX.test(value)) {
+      emailInput.classList.add("is-invalid");
+      emailInput.setAttribute("aria-invalid", "true");
+      emailError.textContent = "Please enter a valid email address (e.g., name@domain.com).";
+      return false;
+    }
+
+    emailInput.classList.remove("is-invalid");
+    emailInput.setAttribute("aria-invalid", "false");
+    emailError.textContent = "";
+    return true;
+  }
+
+  if (emailInput) {
+    emailInput.addEventListener("blur", function () {
+      if (emailInput.value.trim().length > 0) validateEmail();
+    });
+
+    emailInput.addEventListener("input", function () {
+      if (emailInput.classList.contains("is-invalid")) validateEmail();
+      if (
+        formStatus &&
+        (formStatus.classList.contains("is-success") ||
+          formStatus.classList.contains("is-error"))
+      ) {
+        clearFormStatus();
+      }
+    });
+  }
+
+  if (contactForm) {
+    contactForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!validateEmail()) {
+        emailInput.focus();
+        return;
+      }
+
+      var submittedEmail = emailInput.value.trim();
+      var selectedTopic = topicSelect ? topicSelect.value : "Updates & Launch List";
+      var endpoint = contactForm.getAttribute("action") || FORMSPREE_ENDPOINT;
+      var formData = new FormData(contactForm);
+      formData.set("email", submittedEmail);
+      formData.set("_subject", "DODOMI VENTURES LIMITED Inquiry — " + selectedTopic);
+
+      clearFormStatus();
+      setSubmitting(true);
+
+      fetch(endpoint, {
+        method: "POST",
+        body: formData,
+        headers: { Accept: "application/json" }
+      })
+        .then(function (response) {
+          if (response.ok) {
+            contactForm.reset();
+            emailInput.classList.remove("is-invalid");
+            emailInput.setAttribute("aria-invalid", "false");
+            emailError.textContent = "";
+
+            if (formStatus) {
+              formStatus.classList.add("is-success");
+              formStatus.textContent =
+                "Confirmed — " +
+                submittedEmail +
+                ' has been sent under "' +
+                selectedTopic +
+                '". We will follow up directly.';
+            }
+            return;
+          }
+
+          return response
+            .json()
+            .then(function (data) {
+              var errorMessage =
+                "Unable to submit right now. Please try again or email dodomi.ltd@gmail.com.";
+              if (data && Array.isArray(data.errors) && data.errors.length > 0) {
+                errorMessage = data.errors
+                  .map(function (err) {
+                    return err.message;
+                  })
+                  .join(" ");
+              }
+              if (formStatus) {
+                formStatus.classList.add("is-error");
+                formStatus.textContent = errorMessage;
+              }
+            })
+            .catch(function () {
+              if (formStatus) {
+                formStatus.classList.add("is-error");
+                formStatus.textContent =
+                  "Unable to submit right now. Please try again or email dodomi.ltd@gmail.com.";
+              }
+            });
+        })
+        .catch(function () {
+          if (formStatus) {
+            formStatus.classList.add("is-error");
+            formStatus.textContent =
+              "Network error while sending your inquiry. Please contact dodomi.ltd@gmail.com or +8801585933836.";
+          }
+        })
+        .finally(function () {
+          setSubmitting(false);
+        });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Hydrate Live Store Config & Catalog from Express API
+     ------------------------------------------------------------------------ */
+  function fetchStoreConfig() {
+    if (window.location.protocol === "file:") return;
+    fetch("/api/config", { headers: { Accept: "application/json" } })
+      .then(function (res) {
+        return res.ok ? res.json() : null;
+      })
+      .then(function (data) {
+        if (!data) return;
+        storeConfig = data;
+        if (coZone && Array.isArray(data.deliveryZones) && data.deliveryZones.length > 0) {
+          var currentVal = coZone.value;
+          coZone.textContent = "";
+          data.deliveryZones.forEach(function (z) {
+            var opt = document.createElement("option");
+            opt.value = z.id;
+            opt.textContent = z.label + " — " + formatBDT(z.fee);
+            coZone.appendChild(opt);
+          });
+          if (currentVal) coZone.value = currentVal;
+        }
+        updateCheckoutTotals();
+      })
+      .catch(function () {
+        // fallback config already active
+      });
+  }
+
+  function fetchLiveProducts() {
+    if (window.location.protocol === "file:") return;
+    fetch("/api/products", { headers: { Accept: "application/json" } })
+      .then(function (res) {
+        return res.ok ? res.json() : null;
+      })
+      .then(function (data) {
+        if (data && Array.isArray(data.products) && data.products.length > 0) {
+          productsList = data.products;
+          rebuildProductIndex();
+          renderGoodsGrid();
+          renderCartItems();
+          updateCartCountBadge();
+        }
+      })
+      .catch(function () {
+        // fallback products remain rendered
+      });
+  }
+
+  /* ------------------------------------------------------------------------
+     Initial Boot
+     ------------------------------------------------------------------------ */
+  rebuildProductIndex();
+  loadCartFromStorage();
+  renderGoodsGrid();
+  updateCartCountBadge();
+  updateCheckoutTotals();
+  fetchStoreConfig();
+  fetchLiveProducts();
+})();

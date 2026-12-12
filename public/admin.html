@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — DODOMI VENTURES LIMITED (LABS &amp; GOODS)</title>
+  <link rel="icon" type="image/jpeg" href="images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-wordmark">
+          <span class="brand-name">DODOMI VENTURES LIMITED</span>
+          <span class="brand-division">ADMIN CONSOLE <span class="accent-amp">//</span> GOODS</span>
+        </span>
+      </a>
+
+      <div class="header-right">
+        <a href="/" class="btn btn-outline btn-sm">&larr; Storefront</a>
+        <button type="button" class="btn btn-outline btn-sm" id="admin-logout-btn" hidden>
+          Lock Console
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main no-print">
+    <div class="container">
+      <!-- Auth Gate -->
+      <section class="admin-auth-card" id="admin-auth-section">
+        <div class="section-kicker">
+          <span class="kicker-num">DVL</span>
+          <span class="kicker-line" aria-hidden="true"></span>
+          <span class="kicker-text">RESTRICTED ACCESS</span>
+        </div>
+        <h1 class="admin-auth-title">Admin Sign In</h1>
+        <p class="admin-auth-sub">
+          Enter your <code>ADMIN_API_KEY</code> configured on Railway to manage orders, approve
+          bKash TrxID verifications, and update product stock &amp; pricing.
+        </p>
+        <form id="admin-login-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="admin-key-input">Admin API Key</label>
+            <input
+              type="password"
+              id="admin-key-input"
+              class="form-input"
+              placeholder="Enter ADMIN_API_KEY"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <div class="form-status" id="admin-login-error" role="alert" aria-live="polite"></div>
+          <button type="submit" class="btn btn-primary btn-full" id="admin-login-btn">
+            Unlock Admin Console
+          </button>
+        </form>
+      </section>
+
+      <!-- Authenticated Dashboard -->
+      <section id="admin-dashboard" hidden>
+        <div class="admin-top-bar">
+          <div>
+            <h1 class="admin-heading">Store Operations</h1>
+            <p class="admin-subheading">Orders, bKash TrxID verification, and live SKU inventory.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="admin-refresh-btn">
+            Refresh Data
+          </button>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="admin-stats-grid">
+          <div class="admin-stat">
+            <span class="admin-stat-label">PENDING ORDERS</span>
+            <strong class="admin-stat-val" id="stat-pending-orders">0</strong>
+          </div>
+          <div class="admin-stat">
+            <span class="admin-stat-label">PENDING BKASH TRXID</span>
+            <strong class="admin-stat-val text-accent" id="stat-pending-trx">0</strong>
+          </div>
+          <div class="admin-stat">
+            <span class="admin-stat-label">LOW STOCK SKUS (&le;5)</span>
+            <strong class="admin-stat-val" id="stat-low-stock">0</strong>
+          </div>
+          <div class="admin-stat">
+            <span class="admin-stat-label">ACTIVE ORDERS TOTAL</span>
+            <strong class="admin-stat-val" id="stat-revenue">৳0</strong>
+          </div>
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="admin-tabs" role="tablist">
+          <button
+            type="button"
+            class="admin-tab is-active"
+            role="tab"
+            aria-selected="true"
+            data-admin-tab="orders"
+          >
+            Orders
+          </button>
+          <button
+            type="button"
+            class="admin-tab"
+            role="tab"
+            aria-selected="false"
+            data-admin-tab="verifications"
+          >
+            bKash Verifications
+          </button>
+          <button
+            type="button"
+            class="admin-tab"
+            role="tab"
+            aria-selected="false"
+            data-admin-tab="products"
+          >
+            Products &amp; Stock
+          </button>
+        </div>
+
+        <div class="form-status" id="admin-global-status" role="status" aria-live="polite"></div>
+
+        <!-- Tab 1: Orders -->
+        <div class="admin-panel" id="panel-orders">
+          <div class="admin-filters">
+            <input
+              type="search"
+              id="filter-order-q"
+              class="form-input"
+              placeholder="Search order #, customer name, or phone..."
+            />
+            <select id="filter-order-status" class="form-input form-select">
+              <option value="">All Order Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="packing">Packing</option>
+              <option value="shipped">Shipped</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <select id="filter-payment-status" class="form-input form-select">
+              <option value="">All Payment Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="submitted">Submitted (bKash)</option>
+              <option value="verified">Verified</option>
+              <option value="rejected">Rejected</option>
+              <option value="cod_due">COD Due</option>
+              <option value="paid">Paid</option>
+            </select>
+          </div>
+          <div id="admin-orders-list" class="admin-cards-stack"></div>
+        </div>
+
+        <!-- Tab 2: bKash Verifications -->
+        <div class="admin-panel" id="panel-verifications" hidden>
+          <div class="admin-filters admin-filters-sm">
+            <select id="filter-verif-status" class="form-input form-select">
+              <option value="all">All Verifications (Pending First)</option>
+              <option value="pending">Pending Only</option>
+              <option value="approved">Approved Only</option>
+              <option value="rejected">Rejected Only</option>
+            </select>
+          </div>
+          <div id="admin-verifs-list" class="admin-cards-stack"></div>
+        </div>
+
+        <!-- Tab 3: Products & Stock -->
+        <div class="admin-panel" id="panel-products" hidden>
+          <div class="admin-products-toolbar">
+            <p class="admin-text">
+              Upload any JPG/PNG/WebP photo to automatically generate an optimized ~50 KB thumbnail
+              and ~300–400 KB main WebP image.
+            </p>
+            <button type="button" class="btn btn-primary btn-sm" id="toggle-add-product-btn">
+              + Add New Product
+            </button>
+          </div>
+
+          <form id="admin-add-product-form" class="admin-add-card" hidden novalidate>
+            <div class="admin-add-head">
+              <h3 class="admin-add-title">Add New Product SKU</h3>
+              <button type="button" class="cart-item-remove" id="cancel-add-product-btn">
+                Close
+              </button>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label class="form-label" for="np-sku">SKU *</label>
+                <input type="text" id="np-sku" class="form-input" placeholder="DGD-005" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="np-name">Product Name *</label>
+                <input type="text" id="np-name" class="form-input" placeholder="Dodomi Cat Toy" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="np-size">Size / Pack *</label>
+                <input type="text" id="np-size" class="form-input" placeholder="1 Pack" required />
+              </div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label class="form-label" for="np-category">Category</label>
+                <input type="text" id="np-category" class="form-input" value="PET CARE" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="np-price">Price (৳) *</label>
+                <input type="number" id="np-price" class="form-input" min="0" step="1" value="250" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="np-stock">Initial Stock *</label>
+                <input type="number" id="np-stock" class="form-input" min="0" step="1" value="50" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="np-summary">Short Summary *</label>
+              <input
+                type="text"
+                id="np-summary"
+                class="form-input"
+                placeholder="Brief product description shown on the storefront card"
+                required
+              />
+            </div>
+            <div class="admin-upload-row">
+              <label class="btn btn-outline btn-sm admin-file-label">
+                <span>Upload Product Image</span>
+                <input type="file" id="np-image-file" accept="image/*" hidden />
+              </label>
+              <span class="admin-upload-meta" id="np-upload-meta">
+                No image uploaded yet (auto-generates WebP thumb + main).
+              </span>
+            </div>
+            <input type="hidden" id="np-image-url" />
+            <input type="hidden" id="np-thumb-url" />
+            <div class="admin-add-footer">
+              <button type="submit" class="btn btn-primary btn-sm" id="np-submit-btn">
+                Create Product
+              </button>
+            </div>
+          </form>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>SKU</th>
+                  <th>Product</th>
+                  <th>Price (৳)</th>
+                  <th>Stock</th>
+                  <th>Active</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-products-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Printable Invoice Preview Modal for Admin -->
+  <div class="modal-backdrop" id="admin-invoice-backdrop" hidden aria-hidden="true">
+    <div class="modal-card modal-card-lg" role="dialog" aria-modal="true">
+      <div class="drawer-header no-print">
+        <div class="drawer-kicker">
+          <span class="pack-sku">INVOICE</span>
+          <span class="drawer-category">PRINTABLE CUSTOMER BILL</span>
+        </div>
+        <div class="invoice-top-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="admin-print-btn">
+            Print / Save PDF Invoice
+          </button>
+          <button
+            type="button"
+            class="drawer-close"
+            id="admin-invoice-close"
+            aria-label="Close invoice"
+          >
+            &times;
+          </button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <article class="invoice-sheet" id="admin-invoice-sheet"></article>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
