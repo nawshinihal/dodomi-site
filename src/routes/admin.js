@@ -404,7 +404,8 @@ router.post("/upload-image", (req, res, next) => {
       const uniqueBase = `${sanitizeBaseName(rawBase)}-${Date.now().toString(36)}`;
 
       const result = await generateWebpPair(req.file.buffer, uniqueBase, {
-        autoRotate: true
+        autoRotate: true,
+        mimeType: req.file.mimetype
       });
 
       // If a target product sku or productId is supplied, save previous image & apply atomically
