@@ -11,8 +11,10 @@
   var FALLBACK_CONFIG = {
     currency: "BDT",
     currencySymbol: "৳",
-    bkashNumber: "01XXXXXXXXX (Set BKASH_NUMBER)",
+    bkashNumber: "",
     bkashAccountType: "Personal (Send Money)",
+    bkashConfigured: false,
+    bkashEnabled: false,
     deliveryZones: [
       { id: "inside_rajshahi", label: "Inside Rajshahi", fee: 70 },
       { id: "outside_rajshahi", label: "Outside Rajshahi", fee: 130 }
@@ -1108,11 +1110,14 @@
   var coDeliveryLabel = document.getElementById("co-delivery-label");
   var coDeliveryFee = document.getElementById("co-delivery-fee");
   var coTotal = document.getElementById("co-total");
+  var checkoutPaymentOptions = document.getElementById("checkout-payment-options");
   var checkoutBkashBox = document.getElementById("checkout-bkash-box");
   var checkoutBkashNumber = document.getElementById("checkout-bkash-number");
   var checkoutBkashType = document.getElementById("checkout-bkash-type");
   var checkoutBkashTotal = document.getElementById("checkout-bkash-total");
   var copyBkashCheckout = document.getElementById("copy-bkash-checkout");
+  var goodsPaymentSubtitle = document.getElementById("goods-payment-subtitle");
+  var goodsPaymentMeta = document.getElementById("goods-payment-meta");
   var checkoutError = document.getElementById("checkout-error");
   var placeOrderBtn = document.getElementById("place-order-btn");
 
@@ -1322,11 +1327,60 @@
     }, 220);
   }
 
+  function isBkashAvailable() {
+    var num = String((storeConfig && storeConfig.bkashNumber) || "").trim();
+    return Boolean(storeConfig && storeConfig.bkashConfigured && num && !/x/i.test(num));
+  }
+
   function getSelectedPaymentMethod() {
+    if (!isBkashAvailable()) return "cod";
     var checked = checkoutForm
       ? checkoutForm.querySelector('input[name="paymentMethod"]:checked')
       : null;
-    return checked ? checked.value : "cod";
+    return checked && !checked.disabled ? checked.value : "cod";
+  }
+
+  function syncPaymentOptionsAvailability() {
+    var available = isBkashAvailable();
+    var bkashCard = checkoutForm ? checkoutForm.querySelector('[data-pay-card="bkash"]') : null;
+    var bkashRadio = checkoutForm
+      ? checkoutForm.querySelector('input[name="paymentMethod"][value="bkash"]')
+      : null;
+    var codRadio = checkoutForm
+      ? checkoutForm.querySelector('input[name="paymentMethod"][value="cod"]')
+      : null;
+
+    if (bkashCard) bkashCard.hidden = !available;
+    if (bkashRadio) {
+      bkashRadio.disabled = !available;
+      if (!available && bkashRadio.checked && codRadio) {
+        codRadio.checked = true;
+      }
+    }
+    if (checkoutPaymentOptions) {
+      checkoutPaymentOptions.classList.toggle("is-single-option", !available);
+    }
+
+    if (goodsPaymentSubtitle) {
+      goodsPaymentSubtitle.textContent = available
+        ? "Order online with Cash on Delivery or bKash Send Money. Delivery ৳70 Inside Rajshahi and ৳130 Outside Rajshahi."
+        : "Order online with Cash on Delivery. Delivery ৳70 Inside Rajshahi and ৳130 Outside Rajshahi.";
+    }
+    if (goodsPaymentMeta) {
+      goodsPaymentMeta.textContent = available
+        ? "Inside Rajshahi ৳70 · Outside Rajshahi ৳130 · Cash on Delivery & bKash"
+        : "Inside Rajshahi ৳70 · Outside Rajshahi ৳130 · Cash on Delivery";
+    }
+
+    if (checkoutBkashNumber) {
+      checkoutBkashNumber.textContent = available ? storeConfig.bkashNumber : "";
+    }
+    if (checkoutBkashType) {
+      checkoutBkashType.textContent =
+        (storeConfig && storeConfig.bkashAccountType) || "Personal (Send Money)";
+    }
+
+    syncPaymentSelectionUI();
   }
 
   function updateCheckoutTotals() {
@@ -1339,22 +1393,29 @@
     if (coDeliveryFee) coDeliveryFee.textContent = formatBDT(zone.fee);
     if (coTotal) coTotal.textContent = formatBDT(total);
     if (checkoutBkashTotal) checkoutBkashTotal.textContent = formatBDT(total);
-    if (checkoutBkashNumber) checkoutBkashNumber.textContent = storeConfig.bkashNumber;
-    if (checkoutBkashType) checkoutBkashType.textContent = storeConfig.bkashAccountType;
+    if (checkoutBkashNumber) {
+      checkoutBkashNumber.textContent = isBkashAvailable() ? storeConfig.bkashNumber : "";
+    }
+    if (checkoutBkashType) {
+      checkoutBkashType.textContent =
+        (storeConfig && storeConfig.bkashAccountType) || "Personal (Send Money)";
+    }
   }
 
   function syncPaymentSelectionUI() {
+    var available = isBkashAvailable();
     var method = getSelectedPaymentMethod();
     document.querySelectorAll("[data-pay-card]").forEach(function (card) {
       card.classList.toggle("is-selected", card.getAttribute("data-pay-card") === method);
     });
     if (checkoutBkashBox) {
-      checkoutBkashBox.hidden = method !== "bkash";
+      checkoutBkashBox.hidden = !(available && method === "bkash");
     }
   }
 
   function copyTextToClipboard(text, btn) {
-    if (!text) return;
+    var clean = String(text || "").trim();
+    if (!clean) return;
     var done = function () {
       if (!btn) return;
       var orig = btn.textContent;
@@ -1363,10 +1424,26 @@
         btn.textContent = orig;
       }, 1500);
     };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(done);
-    } else {
+    var fallbackCopy = function () {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = clean;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) {
+        // ignore fallback copy errors
+      }
       done();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(clean).then(done).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
     }
   }
 
@@ -1483,8 +1560,17 @@
           saveCartToStorage();
           updateCartCountBadge();
           checkoutForm.reset();
+          syncPaymentOptionsAvailability();
           closeCartDrawer();
           fetchLiveProducts();
+
+          if (result.data.bkash && result.data.bkash.isConfigured && result.data.bkash.number) {
+            storeConfig.bkashNumber = result.data.bkash.number;
+            storeConfig.bkashAccountType =
+              result.data.bkash.accountType || storeConfig.bkashAccountType;
+            storeConfig.bkashConfigured = true;
+            syncPaymentOptionsAvailability();
+          }
 
           var order = result.data.order;
           openInvoiceModal(order, order.customerPhone, true);
@@ -1515,6 +1601,7 @@
 
   if (copyBkashCheckout) {
     copyBkashCheckout.addEventListener("click", function () {
+      if (!isBkashAvailable()) return;
       copyTextToClipboard(storeConfig.bkashNumber, copyBkashCheckout);
     });
   }
@@ -1631,6 +1718,7 @@
   var invHeading = document.getElementById("invoice-modal-heading");
 
   var bkashVerifyPanel = document.getElementById("bkash-verify-panel");
+  var invBkashNumberRow = document.getElementById("inv-bkash-number-row");
   var invBkashNumber = document.getElementById("inv-bkash-number");
   var invBkashType = document.getElementById("inv-bkash-type");
   var invBkashAmount = document.getElementById("inv-bkash-amount");
@@ -1756,15 +1844,19 @@
     invGrandTotal.textContent = formatBDT(order.totalAmount);
 
     // Show bKash manual verification form only when bKash order still needs TrxID
+    var activeBkashNum = isBkashAvailable() ? storeConfig.bkashNumber : "";
     var needsBkashProof =
       order.paymentMethod === "bkash" &&
+      Boolean(activeBkashNum) &&
       order.orderStatus !== "cancelled" &&
       (order.paymentStatus === "pending" || order.paymentStatus === "rejected");
 
     bkashVerifyPanel.hidden = !needsBkashProof;
     if (needsBkashProof) {
-      invBkashNumber.textContent = storeConfig.bkashNumber;
-      invBkashType.textContent = storeConfig.bkashAccountType;
+      if (invBkashNumberRow) invBkashNumberRow.hidden = !activeBkashNum;
+      invBkashNumber.textContent = activeBkashNum;
+      invBkashType.textContent =
+        (storeConfig && storeConfig.bkashAccountType) || "Personal (Send Money)";
       invBkashAmount.textContent = formatBDT(order.totalAmount);
       bkSenderInput.value = order.customerPhone || "";
       bkTrxIdInput.value = "";
@@ -1810,6 +1902,7 @@
 
   if (copyBkashInvoice) {
     copyBkashInvoice.addEventListener("click", function () {
+      if (!isBkashAvailable()) return;
       copyTextToClipboard(storeConfig.bkashNumber, copyBkashInvoice);
     });
   }
@@ -2164,6 +2257,7 @@
           if (currentVal) coZone.value = currentVal;
         }
         renderGoodsGrid();
+        syncPaymentOptionsAvailability();
         updateCheckoutTotals();
       })
       .catch(function () {
@@ -2198,6 +2292,7 @@
   loadCartFromStorage();
   renderGoodsGrid();
   updateCartCountBadge();
+  syncPaymentOptionsAvailability();
   updateCheckoutTotals();
   fetchStoreConfig();
   fetchLiveProducts();

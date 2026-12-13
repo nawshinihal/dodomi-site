@@ -6,7 +6,7 @@ const { pool, query } = require("../config/db");
 const {
   DELIVERY_ZONES,
   PAYMENT_METHODS,
-  getBkashConfig,
+  getBkashConfigAsync,
   normalizePhone
 } = require("../config/store");
 const { AppError } = require("../middleware/errorHandler");
@@ -117,6 +117,17 @@ router.post("/", orderWriteLimiter, async (req, res, next) => {
 
     if (!PAYMENT_METHODS.includes(paymentMethod)) {
       throw new AppError(400, "Payment method must be Cash on Delivery (cod) or bKash (bkash).");
+    }
+
+    let bkashConfig = null;
+    if (paymentMethod === "bkash") {
+      bkashConfig = await getBkashConfigAsync();
+      if (!bkashConfig.isConfigured) {
+        throw new AppError(
+          400,
+          "bKash Send Money is currently unavailable. Please choose Cash on Delivery (COD)."
+        );
+      }
     }
 
     if (rawItems.length === 0) {
@@ -269,8 +280,8 @@ router.post("/", orderWriteLimiter, async (req, res, next) => {
         order: formatOrder(orderRow, insertedItems, [])
       };
 
-      if (paymentMethod === "bkash") {
-        responsePayload.bkash = getBkashConfig();
+      if (paymentMethod === "bkash" && bkashConfig && bkashConfig.isConfigured) {
+        responsePayload.bkash = bkashConfig;
       }
 
       return res.status(201).json(responsePayload);
@@ -329,7 +340,10 @@ router.get("/:orderNumber", async (req, res, next) => {
     };
 
     if (orderRow.payment_method === "bkash") {
-      payload.bkash = getBkashConfig();
+      const bkashCfg = await getBkashConfigAsync();
+      if (bkashCfg.isConfigured) {
+        payload.bkash = bkashCfg;
+      }
     }
 
     return res.json(payload);

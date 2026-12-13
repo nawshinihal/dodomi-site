@@ -124,6 +124,15 @@
           >
             Products &amp; Stock
           </button>
+          <button
+            type="button"
+            class="admin-tab"
+            role="tab"
+            aria-selected="false"
+            data-admin-tab="settings"
+          >
+            Payment Settings
+          </button>
         </div>
 
         <div class="form-status" id="admin-global-status" role="status" aria-live="polite"></div>
@@ -271,6 +280,52 @@
               <tbody id="admin-products-tbody"></tbody>
             </table>
           </div>
+        </div>
+
+        <!-- Tab 4: Payment Settings -->
+        <div class="admin-panel" id="panel-settings" hidden>
+          <form id="admin-payment-settings-form" class="admin-add-card admin-settings-card" novalidate>
+            <div class="admin-add-head">
+              <h3 class="admin-add-title">Payment Settings — bKash Send Money Number</h3>
+              <span class="admin-settings-badge" id="ps-bkash-state">Checking...</span>
+            </div>
+            <p class="admin-text admin-settings-desc">
+              Enter your active 11-digit Bangladesh bKash number below to enable bKash Send Money at
+              checkout. Leave it blank while undecided&mdash;customers will only see Cash on Delivery
+              (COD) and never see a placeholder number.
+            </p>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="ps-bkash-number">bKash Send Money Number</label>
+                <input
+                  type="tel"
+                  id="ps-bkash-number"
+                  class="form-input"
+                  placeholder="e.g. 01712345678 (leave blank to hide bKash)"
+                  autocomplete="off"
+                />
+                <p class="admin-taxonomy-hint" id="ps-bkash-hint">
+                  Accepts 11-digit BD mobile numbers starting with 013–019.
+                </p>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ps-bkash-type">bKash Account Type</label>
+                <select id="ps-bkash-type" class="form-input form-select">
+                  <option value="Personal (Send Money)">Personal (Send Money)</option>
+                  <option value="Merchant (Payment)">Merchant (Payment)</option>
+                  <option value="Agent">Agent</option>
+                </select>
+              </div>
+            </div>
+            <div class="admin-settings-actions">
+              <button type="submit" class="btn btn-primary btn-sm" id="ps-save-btn">
+                Save Payment Settings
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="ps-clear-btn">
+                Clear &amp; Hide bKash
+              </button>
+            </div>
+          </form>
         </div>
       </section>
     </div>

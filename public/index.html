@@ -246,7 +246,7 @@
                     type="tel"
                     id="sw-phone-input"
                     name="phone"
-                    placeholder="01XXXXXXXXX"
+                    placeholder="Enter 11-digit mobile number"
                   />
                 </div>
               </div>
@@ -289,16 +289,16 @@
             <h2 class="section-title" id="goods-heading">
               Everyday essentials, curated with care.
             </h2>
-            <p class="section-subtitle">
-              Order online with Cash on Delivery or bKash Send Money. Delivery ৳70 Inside Rajshahi
-              and ৳130 Outside Rajshahi.
+            <p class="section-subtitle" id="goods-payment-subtitle">
+              Order online with Cash on Delivery. Delivery ৳70 Inside Rajshahi and ৳130 Outside
+              Rajshahi.
             </p>
           </div>
         </div>
 
         <div class="goods-toolbar">
-          <p class="store-meta-line">
-            Inside Rajshahi ৳70 &middot; Outside Rajshahi ৳130 &middot; Cash on Delivery &amp; bKash
+          <p class="store-meta-line" id="goods-payment-meta">
+            Inside Rajshahi ৳70 &middot; Outside Rajshahi ৳130 &middot; Cash on Delivery
           </p>
           <button type="button" class="btn btn-secondary btn-sm" id="goods-track-btn">
             Track Existing Order
@@ -431,7 +431,7 @@
                     type="tel"
                     id="gh-phone-input"
                     name="phone"
-                    placeholder="01XXXXXXXXX"
+                    placeholder="Enter 11-digit mobile number"
                   />
                 </div>
               </div>
@@ -655,7 +655,7 @@
                 id="co-phone"
                 name="customerPhone"
                 class="form-input"
-                placeholder="01XXXXXXXXX"
+                placeholder="Enter 11-digit mobile number"
                 required
               />
             </div>
@@ -702,7 +702,7 @@
             <legend class="form-label">
               Payment Method <span class="required-mark">*</span>
             </legend>
-            <div class="payment-options">
+            <div class="payment-options is-single-option" id="checkout-payment-options">
               <label class="payment-option is-selected" data-pay-card="cod">
                 <input type="radio" name="paymentMethod" value="cod" checked />
                 <div class="payment-option-copy">
@@ -710,8 +710,8 @@
                   <span>Pay cash upon delivery.</span>
                 </div>
               </label>
-              <label class="payment-option" data-pay-card="bkash">
-                <input type="radio" name="paymentMethod" value="bkash" />
+              <label class="payment-option" data-pay-card="bkash" hidden>
+                <input type="radio" name="paymentMethod" value="bkash" disabled />
                 <div class="payment-option-copy">
                   <strong>bKash Send Money</strong>
                   <span>Send exact total &amp; submit TrxID next.</span>
@@ -726,7 +726,7 @@
               <span id="checkout-bkash-type">Personal (Send Money)</span>
             </div>
             <div class="bkash-number-row">
-              <code id="checkout-bkash-number">Loading...</code>
+              <code id="checkout-bkash-number"></code>
               <button type="button" class="btn-copy" id="copy-bkash-checkout">Copy</button>
             </div>
             <p class="bkash-note">
@@ -816,7 +816,7 @@
               type="tel"
               id="track-order-phone"
               class="form-input"
-              placeholder="01XXXXXXXXX"
+              placeholder="Enter 11-digit mobile number"
               required
             />
           </div>
@@ -868,8 +868,8 @@
               <span class="bkash-tag">ACTION REQUIRED — BKASH VERIFICATION</span>
               <h3 class="bkash-verify-title">Complete Your bKash Send Money Payment</h3>
             </div>
-            <div class="bkash-number-row">
-              <code id="inv-bkash-number">01XXXXXXXXX</code>
+            <div class="bkash-number-row" id="inv-bkash-number-row">
+              <code id="inv-bkash-number"></code>
               <button type="button" class="btn-copy" id="copy-bkash-invoice">Copy</button>
             </div>
           </div>
@@ -885,7 +885,7 @@
                   type="tel"
                   id="bk-sender"
                   class="form-input"
-                  placeholder="01XXXXXXXXX"
+                  placeholder="Enter your bKash number"
                   required
                 />
               </div>

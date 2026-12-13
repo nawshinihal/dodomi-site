@@ -193,6 +193,13 @@
   var filterPaymentStatus = document.getElementById("filter-payment-status");
   var filterVerifStatus = document.getElementById("filter-verif-status");
 
+  var paymentSettingsForm = document.getElementById("admin-payment-settings-form");
+  var psBkashNumber = document.getElementById("ps-bkash-number");
+  var psBkashType = document.getElementById("ps-bkash-type");
+  var psBkashState = document.getElementById("ps-bkash-state");
+  var psSaveBtn = document.getElementById("ps-save-btn");
+  var psClearBtn = document.getElementById("ps-clear-btn");
+
   var invoiceBackdrop = document.getElementById("admin-invoice-backdrop");
   var invoiceCloseBtn = document.getElementById("admin-invoice-close");
   var invoicePrintBtn = document.getElementById("admin-print-btn");
@@ -263,7 +270,8 @@
   var panels = {
     orders: document.getElementById("panel-orders"),
     verifications: document.getElementById("panel-verifications"),
-    products: document.getElementById("panel-products")
+    products: document.getElementById("panel-products"),
+    settings: document.getElementById("panel-settings")
   };
 
   tabButtons.forEach(function (btn) {
@@ -297,7 +305,8 @@
     return Promise.all([
       apiFetch("/api/admin/orders?" + orderParams.toString()),
       apiFetch("/api/admin/payment-verifications?status=" + encodeURIComponent(vStatus)),
-      apiFetch("/api/admin/products")
+      apiFetch("/api/admin/products"),
+      apiFetch("/api/admin/settings/payment")
     ]).then(function (results) {
       cachedOrders = results[0].orders || [];
       cachedVerifications = results[1].verifications || [];
@@ -307,6 +316,85 @@
       renderOrders();
       renderVerifications();
       renderProducts();
+      renderPaymentSettings(results[3]);
+    });
+  }
+
+  function renderPaymentSettings(settings) {
+    if (!settings) return;
+    if (psBkashNumber) {
+      psBkashNumber.value = settings.bkashConfigured ? settings.bkashNumber || "" : "";
+    }
+    if (psBkashType && settings.bkashAccountType) {
+      var hasOpt = Array.from(psBkashType.options).some(function (opt) {
+        return opt.value === settings.bkashAccountType;
+      });
+      if (!hasOpt) {
+        var extra = document.createElement("option");
+        extra.value = settings.bkashAccountType;
+        extra.textContent = settings.bkashAccountType;
+        psBkashType.appendChild(extra);
+      }
+      psBkashType.value = settings.bkashAccountType;
+    }
+    if (psBkashState) {
+      if (settings.bkashConfigured) {
+        psBkashState.textContent = "ACTIVE ON CHECKOUT (" + settings.bkashNumber + ")";
+        psBkashState.classList.add("is-live");
+      } else {
+        psBkashState.textContent = "HIDDEN ON CHECKOUT (COD ONLY)";
+        psBkashState.classList.remove("is-live");
+      }
+    }
+  }
+
+  function savePaymentSettings(numberValue, accountTypeValue) {
+    if (psSaveBtn) psSaveBtn.disabled = true;
+    if (psClearBtn) psClearBtn.disabled = true;
+    return apiFetch("/api/admin/settings/payment", {
+      method: "PUT",
+      body: {
+        bkashNumber: numberValue,
+        bkashAccountType: accountTypeValue
+      }
+    })
+      .then(function (updated) {
+        renderPaymentSettings(updated);
+        if (updated.bkashConfigured) {
+          showGlobalStatus(
+            "Saved bKash number (" + updated.bkashNumber + "). bKash Send Money is now live at checkout.",
+            false
+          );
+        } else {
+          showGlobalStatus(
+            "Cleared bKash number. Checkout now shows Cash on Delivery (COD) only.",
+            false
+          );
+        }
+      })
+      .catch(function (err) {
+        showGlobalStatus(err.message, true);
+      })
+      .finally(function () {
+        if (psSaveBtn) psSaveBtn.disabled = false;
+        if (psClearBtn) psClearBtn.disabled = false;
+      });
+  }
+
+  if (paymentSettingsForm) {
+    paymentSettingsForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var num = psBkashNumber ? psBkashNumber.value.trim() : "";
+      var type = psBkashType ? psBkashType.value : "Personal (Send Money)";
+      savePaymentSettings(num, type);
+    });
+  }
+
+  if (psClearBtn) {
+    psClearBtn.addEventListener("click", function () {
+      if (psBkashNumber) psBkashNumber.value = "";
+      var type = psBkashType ? psBkashType.value : "Personal (Send Money)";
+      savePaymentSettings("", type);
     });
   }
 

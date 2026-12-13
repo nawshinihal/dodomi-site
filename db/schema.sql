@@ -134,3 +134,9 @@ CREATE TABLE IF NOT EXISTS inquiries (
 
 CREATE INDEX IF NOT EXISTS idx_inquiries_type_created
   ON inquiries (inquiry_type, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  key VARCHAR(64) PRIMARY KEY,
+  value TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

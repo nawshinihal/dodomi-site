@@ -11,6 +11,7 @@ const { deleteProductAssets } = require("../services/storage");
 const { formatProduct, SEEDED_DEFAULT_IMAGES } = require("./products");
 const { formatOrder } = require("./orders");
 const { validateTaxonomy, getDefaultSubcategory } = require("../config/catalogTaxonomy");
+const { getBkashConfigAsync, parseValidBkashNumber } = require("../config/store");
 
 const router = express.Router();
 
@@ -832,6 +833,71 @@ router.get("/inquiries", async (req, res, next) => {
       params
     );
     return res.json({ inquiries: result.rows });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// GET /api/admin/settings/payment — Read live bKash Send Money configuration
+router.get("/settings/payment", async (req, res, next) => {
+  try {
+    const bkash = await getBkashConfigAsync();
+    return res.json({
+      bkashNumber: bkash.number,
+      bkashAccountType: bkash.accountType,
+      bkashConfigured: bkash.isConfigured,
+      source: bkash.source,
+      envFallbackConfigured: Boolean(bkash.envFallbackConfigured)
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// PUT /api/admin/settings/payment — Save or clear the bKash Send Money number in DB
+router.put("/settings/payment", async (req, res, next) => {
+  const body = req.body || {};
+  const rawNumber = String(body.bkashNumber || "").trim();
+  const accountType =
+    String(body.bkashAccountType || "Personal (Send Money)").trim().slice(0, 80) ||
+    "Personal (Send Money)";
+
+  try {
+    let numberToStore = "";
+    if (rawNumber) {
+      const validNumber = parseValidBkashNumber(rawNumber);
+      if (!validNumber) {
+        throw new AppError(
+          400,
+          "Enter a valid 11-digit Bangladesh bKash number (e.g. 01712345678), or leave blank to hide bKash at checkout."
+        );
+      }
+      numberToStore = validNumber;
+    }
+
+    await query(
+      `INSERT INTO site_settings (key, value, updated_at)
+       VALUES ('bkash_number', $1, NOW())
+       ON CONFLICT (key) DO UPDATE
+       SET value = EXCLUDED.value, updated_at = NOW()`,
+      [numberToStore]
+    );
+
+    await query(
+      `INSERT INTO site_settings (key, value, updated_at)
+       VALUES ('bkash_account_type', $1, NOW())
+       ON CONFLICT (key) DO UPDATE
+       SET value = EXCLUDED.value, updated_at = NOW()`,
+      [accountType]
+    );
+
+    const updated = await getBkashConfigAsync();
+    return res.json({
+      bkashNumber: updated.number,
+      bkashAccountType: updated.accountType,
+      bkashConfigured: updated.isConfigured,
+      source: updated.source
+    });
   } catch (err) {
     return next(err);
   }

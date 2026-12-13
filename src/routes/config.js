@@ -1,12 +1,17 @@
 "use strict";
 
 const express = require("express");
-const { getPublicConfig } = require("../config/store");
+const { getPublicConfigAsync } = require("../config/store");
 
 const router = express.Router();
 
-router.get("/", (req, res) => {
-  res.json(getPublicConfig());
+router.get("/", async (req, res, next) => {
+  try {
+    const config = await getPublicConfigAsync();
+    res.json(config);
+  } catch (err) {
+    next(err);
+  }
 });
 
 module.exports = router;

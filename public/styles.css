@@ -1835,6 +1835,14 @@ textarea {
   gap: 10px;
 }
 
+.payment-options.is-single-option {
+  grid-template-columns: 1fr;
+}
+
+.payment-option[hidden] {
+  display: none;
+}
+
 .payment-option {
   display: flex;
   align-items: flex-start;
