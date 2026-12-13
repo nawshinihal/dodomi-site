@@ -2670,6 +2670,23 @@ textarea {
     padding: 80px 0;
   }
 
+  .page-section {
+    padding: 48px 0 72px;
+  }
+
+  .section-header {
+    margin-bottom: 40px;
+  }
+
+  .header-inner {
+    gap: 12px;
+  }
+
+  .brand {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
   .brand-name {
     font-size: 0.82rem;
     letter-spacing: 0.05em;
@@ -2785,6 +2802,208 @@ textarea {
     right: 16px;
     bottom: 16px;
     justify-content: space-between;
+  }
+
+  .product-header,
+  .drawer-title-row,
+  .invoice-sheet-header {
+    flex-wrap: wrap;
+  }
+
+  .spec-row {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .spec-row dd {
+    text-align: left;
+  }
+}
+
+/* Small Mobile Screens (360px–430px) — Prevent overflow, cramped buttons & clipped text */
+@media (max-width: 480px) {
+  :root {
+    --header-height: 70px;
+  }
+
+  .container {
+    padding: 0 16px;
+  }
+
+  .header-inner {
+    gap: 10px;
+  }
+
+  .brand-name {
+    font-size: 0.74rem;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+  }
+
+  .brand-division {
+    font-size: 0.56rem;
+    letter-spacing: 0.11em;
+  }
+
+  .header-right {
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .cart-trigger {
+    padding: 6px 10px;
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+
+  .cart-count {
+    min-width: 20px;
+    height: 20px;
+    font-size: 0.7rem;
+  }
+
+  .nav-toggle {
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+  }
+
+  .hero {
+    padding: 44px 0 48px;
+  }
+
+  .hero-emblem-img {
+    width: 190px;
+    height: 190px;
+  }
+
+  .hero-title {
+    font-size: clamp(1.9rem, 8.2vw, 2.35rem);
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-actions .btn,
+  .form-footer .btn,
+  .goods-toolbar .btn {
+    width: 100%;
+  }
+
+  .product-media-panel {
+    padding: 16px 16px 18px;
+  }
+
+  .pack-meta-top {
+    margin: -16px -16px 4px;
+    padding: 10px 16px;
+  }
+
+  .product-photo-stage {
+    height: 230px;
+  }
+
+  .product-body {
+    padding: 20px 16px 22px;
+  }
+
+  .product-title {
+    font-size: 1.22rem;
+  }
+
+  .product-price-block {
+    align-items: flex-start;
+  }
+
+  /* Stack flavor thumbnail above label so TUNA / CHICKEN / SALMON never truncate at 360px */
+  .flavor-tab {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    padding: 7px 4px;
+  }
+
+  .flavor-tab-name {
+    font-size: 0.64rem;
+    letter-spacing: 0.04em;
+    max-width: 100%;
+  }
+
+  .taxonomy-cat-btn {
+    padding: 8px 12px;
+    font-size: 0.82rem;
+  }
+
+  .labs-highlight-item,
+  .labs-work-body,
+  .contact-form,
+  .labs-quote-intro,
+  .labs-quote-form,
+  .policy-card {
+    padding: 18px 16px;
+  }
+
+  .labs-work-top,
+  .labs-quote-header,
+  .support-panel-header {
+    padding: 11px 16px;
+  }
+
+  .promo-input-row {
+    flex-wrap: wrap;
+  }
+
+  .promo-input-row .form-input {
+    min-width: 140px;
+  }
+
+  .drawer-header,
+  .drawer-body,
+  .drawer-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .drawer-footer-actions {
+    gap: 10px;
+  }
+
+  .qty-btn {
+    width: 34px;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal-body {
+    padding: 16px;
+  }
+
+  .invoice-top-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .invoice-sheet {
+    padding: 14px;
+  }
+
+  .bkash-number-row {
+    flex-wrap: wrap;
+  }
+
+  .footer-links {
+    gap: 10px 16px;
+  }
+
+  .footer-links a,
+  .meta-value {
+    overflow-wrap: anywhere;
   }
 }
 
