@@ -5,6 +5,7 @@ const { pool } = require("../config/db");
 const { normalizePhone } = require("../config/store");
 const { AppError } = require("../middleware/errorHandler");
 const { createRateLimiter } = require("../middleware/rateLimit");
+const { notifyBkashVerification } = require("../services/emailNotifier");
 
 const router = express.Router();
 
@@ -111,6 +112,20 @@ router.post("/:orderNumber/payment-verification", paymentLimiter, async (req, re
       await client.query("COMMIT");
 
       const row = insertRes.rows[0];
+
+      // Fire-and-forget company alert when customer submits a bKash TrxID
+      void notifyBkashVerification({
+        orderNumber: order.order_number,
+        customerName: order.customer_name,
+        customerPhone: order.customer_phone,
+        orderTotal: order.total_amount,
+        senderNumber: row.sender_number,
+        transactionId: row.transaction_id,
+        paidAmount: row.paid_amount
+      }).catch((emailErr) => {
+        console.error("[email] Unexpected error notifying bKash verification:", emailErr.message);
+      });
+
       return res.status(201).json({
         verification: {
           id: row.id,

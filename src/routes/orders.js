@@ -11,6 +11,7 @@ const {
 } = require("../config/store");
 const { AppError } = require("../middleware/errorHandler");
 const { createRateLimiter } = require("../middleware/rateLimit");
+const { notifyNewOrder } = require("../services/emailNotifier");
 
 const router = express.Router();
 
@@ -276,8 +277,15 @@ router.post("/", orderWriteLimiter, async (req, res, next) => {
 
       await client.query("COMMIT");
 
+      const formattedOrder = formatOrder(orderRow, insertedItems, []);
+
+      // Fire-and-forget company email alert via Resend HTTP API (never blocks customer checkout)
+      void notifyNewOrder(formattedOrder).catch((emailErr) => {
+        console.error("[email] Unexpected error notifying new order:", emailErr.message);
+      });
+
       const responsePayload = {
-        order: formatOrder(orderRow, insertedItems, [])
+        order: formattedOrder
       };
 
       if (paymentMethod === "bkash" && bkashConfig && bkashConfig.isConfigured) {

@@ -5,6 +5,7 @@ const { query } = require("../config/db");
 const { normalizePhone } = require("../config/store");
 const { AppError } = require("../middleware/errorHandler");
 const { createRateLimiter } = require("../middleware/rateLimit");
+const { notifyNewInquiry } = require("../services/emailNotifier");
 
 const router = express.Router();
 
@@ -74,21 +75,26 @@ router.post("/", inquiryLimiter, async (req, res, next) => {
     );
 
     const row = result.rows[0];
-    return res.status(201).json({
-      inquiry: {
-        id: row.id,
-        inquiryType: row.inquiry_type,
-        serviceCategory: row.service_category,
-        name: row.name,
-        email: row.email,
-        phone: row.phone,
-        businessName: row.business_name,
-        orderNumber: row.order_number,
-        message: row.message,
-        status: row.status,
-        createdAt: row.created_at
-      }
+    const inquiry = {
+      id: row.id,
+      inquiryType: row.inquiry_type,
+      serviceCategory: row.service_category,
+      name: row.name,
+      email: row.email,
+      phone: row.phone,
+      businessName: row.business_name,
+      orderNumber: row.order_number,
+      message: row.message,
+      status: row.status,
+      createdAt: row.created_at
+    };
+
+    // Fire-and-forget company email alert via Resend HTTP API (never blocks form confirmation)
+    void notifyNewInquiry(inquiry).catch((emailErr) => {
+      console.error("[email] Unexpected error notifying inquiry:", emailErr.message);
     });
+
+    return res.status(201).json({ inquiry });
   } catch (err) {
     return next(err);
   }
