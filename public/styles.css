@@ -1,27 +1,28 @@
 /* ==========================================================================
-   DODOMI VENTURES LIMITED (DVL) — Calm, Minimal Editorial Stylesheet
+   DODOMI VENTURES LIMITED (DVL) — Botanical Forest & Sage Theme
    ========================================================================== */
 
 :root {
-  --bg-base: #131316;           /* Soft deep charcoal-slate (low glare, restful) */
-  --bg-surface: #19191D;        /* Quiet elevated surface, only slightly lifted from base */
-  --bg-elevated: #1F1F24;       /* Subtle hover surface */
-  --bg-stage: #151519;          /* Restful backdrop for product photography */
-  --border-subtle: #242429;     /* Very faint hairline divider */
-  --border-hover: #33333B;      /* Subtle interactive border */
-  --text-primary: #ECEAE4;      /* Soft warm off-white (easy to read, never harsh) */
-  --text-secondary: #9A9891;    /* Calm muted gray for body copy */
-  --text-muted: #686660;        /* Subtle gray for metadata/labels */
-  --accent-primary: #C85A53;    /* Understated, earthy muted red */
-  --accent-hover: #B44C45;
-  --accent-subtle: rgba(200, 90, 83, 0.08);
-  --btn-primary-text: #F5F3EE;  /* Warm off-white text on muted red */
+  --bg-base: #131B14;           /* Deep Forest-Charcoal Background */
+  --bg-surface: #1A241B;        /* Subtle Elevated Surface (Cards & Containers) */
+  --bg-elevated: #212E22;       /* Quiet Hover Surface */
+  --bg-stage: #151E16;          /* Restful Backdrop for Product Photography */
+  --border-subtle: #28362A;     /* Quiet Hairline Border (1px) */
+  --border-hover: #384B3B;      /* Subtle Interactive Hairline */
+  --text-primary: #ECF2EC;      /* Soft Sage-White Primary Text */
+  --text-secondary: #A9B8AA;    /* Muted Sage-Gray Body Copy */
+  --text-muted: #728274;        /* Subtle Metadata & Label Text */
+
+  --color-primary: #B4CFAF;     /* Soft Pastel Sage (Primary CTAs & Highlights) */
+  --color-primary-hover: #A2C09C;
+  --color-secondary: #3C6850;   /* Deep Botanical Green (Secondary Buttons, Active Tabs) */
+  --color-accent: #6CA590;      /* Muted Seafoam-Sage Accent (Links, Focus, Indicators) */
 
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
     Consolas, monospace;
-  --radius: 4px;
+  --radius: 5px;
   --header-height: 80px;
   --container-max: 1160px;
   --transition: 180ms ease;
@@ -83,7 +84,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 1px solid var(--accent-primary);
+  outline: 1px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -94,10 +95,10 @@ textarea {
   left: 16px;
   z-index: 1000;
   padding: 10px 16px;
-  background: var(--accent-primary);
-  color: var(--btn-primary-text);
+  background: var(--color-primary);
+  color: #131B14;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   border-radius: var(--radius);
 }
 
@@ -198,7 +199,7 @@ textarea {
   right: 0;
   bottom: 0;
   height: 1px;
-  background: var(--text-primary);
+  background: var(--color-accent);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform var(--transition);
@@ -230,14 +231,14 @@ textarea {
 }
 
 .cart-trigger:hover {
-  border-color: var(--border-hover);
-  background: var(--bg-surface);
+  border-color: var(--color-secondary);
+  background: rgba(60, 104, 80, 0.18);
 }
 
 .cart-count {
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  color: var(--text-secondary);
+  color: var(--color-accent);
 }
 
 /* Mobile Nav Toggle */
@@ -293,26 +294,27 @@ textarea {
 }
 
 .btn-primary {
-  background-color: var(--accent-primary);
-  border-color: var(--accent-primary);
-  color: var(--btn-primary-text);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #131B14;
+  font-weight: 600;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--accent-hover);
-  border-color: var(--accent-hover);
-  color: var(--btn-primary-text);
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  color: #131B14;
 }
 
 .btn-outline {
   background-color: transparent;
-  border-color: var(--border-subtle);
+  border-color: var(--color-secondary);
   color: var(--text-primary);
 }
 
 .btn-outline:hover:not(:disabled) {
-  border-color: var(--border-hover);
-  background-color: var(--bg-surface);
+  border-color: var(--color-accent);
+  background-color: rgba(60, 104, 80, 0.24);
 }
 
 .btn-sm {
@@ -353,7 +355,8 @@ textarea {
 }
 
 .text-link-btn:hover {
-  border-bottom-color: var(--text-primary);
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 /* ==========================================================================
@@ -794,8 +797,8 @@ textarea {
 }
 
 .flavor-tab.is-active {
-  border-color: var(--text-primary);
-  background: var(--bg-surface);
+  border-color: var(--color-secondary);
+  background: rgba(60, 104, 80, 0.22);
 }
 
 .flavor-thumb {
@@ -879,7 +882,7 @@ textarea {
 }
 
 .stock-badge.is-low {
-  color: var(--accent-primary);
+  color: var(--color-accent);
 }
 
 .stock-badge.is-out {
@@ -981,7 +984,7 @@ textarea {
 }
 
 .meta-value:hover {
-  color: var(--accent-primary);
+  color: var(--color-accent);
 }
 
 .contact-form-card {
@@ -1028,7 +1031,7 @@ textarea {
 
 .inquiry-mode-tab.is-active {
   background: var(--bg-surface);
-  border-bottom-color: var(--accent-primary);
+  border-bottom-color: var(--color-secondary);
 }
 
 .mode-tab-tag {
@@ -1070,7 +1073,7 @@ textarea {
 }
 
 .required-mark {
-  color: var(--accent-primary);
+  color: var(--color-accent);
 }
 
 .optional-tag {
@@ -1100,11 +1103,11 @@ textarea {
 
 .form-input:focus {
   outline: none;
-  border-color: var(--border-hover);
+  border-color: var(--color-accent);
 }
 
 .form-input.is-invalid {
-  border-color: var(--accent-primary);
+  border-color: var(--color-accent);
 }
 
 .form-select {
@@ -1127,7 +1130,7 @@ textarea {
   min-height: 1.25em;
   margin: 6px 0 0;
   font-size: 0.82rem;
-  color: var(--accent-primary);
+  color: var(--color-primary);
 }
 
 .form-footer {
@@ -1151,16 +1154,16 @@ textarea {
 
 .form-status.is-success {
   padding: 13px 16px;
-  border: 1px solid var(--border-hover);
-  background: var(--bg-base);
+  border: 1px solid var(--color-secondary);
+  background: rgba(60, 104, 80, 0.16);
   color: var(--text-primary);
   border-radius: var(--radius);
 }
 
 .form-status.is-error {
   padding: 13px 16px;
-  border: 1px solid var(--accent-primary);
-  background: var(--accent-subtle);
+  border: 1px solid var(--color-accent);
+  background: rgba(108, 165, 144, 0.1);
   color: var(--text-primary);
   border-radius: var(--radius);
 }
@@ -1224,7 +1227,7 @@ textarea {
 }
 
 .footer-links a:hover {
-  color: var(--text-primary);
+  color: var(--color-accent);
 }
 
 /* ==========================================================================
@@ -1234,7 +1237,7 @@ textarea {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(10, 10, 12, 0.72);
+  background: rgba(11, 16, 12, 0.74);
   display: flex;
   justify-content: flex-end;
   opacity: 0;
@@ -1746,12 +1749,12 @@ textarea {
 
 .payment-option input[type="radio"] {
   margin-top: 3px;
-  accent-color: var(--accent-primary);
+  accent-color: var(--color-primary);
 }
 
 .payment-option.is-selected {
-  border-color: var(--border-hover);
-  background: var(--bg-surface);
+  border-color: var(--color-secondary);
+  background: rgba(60, 104, 80, 0.18);
 }
 
 .payment-option-copy {
@@ -1858,7 +1861,7 @@ textarea {
   position: fixed;
   inset: 0;
   z-index: 220;
-  background: rgba(10, 10, 12, 0.78);
+  background: rgba(11, 16, 12, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2172,17 +2175,17 @@ textarea {
 
 .toast-action {
   padding: 6px 11px;
-  background: var(--accent-primary);
+  background: var(--color-primary);
   border: none;
   border-radius: var(--radius);
-  color: var(--btn-primary-text);
+  color: #131B14;
   font-size: 0.78rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .toast-action:hover {
-  background: var(--accent-hover);
+  background: var(--color-primary-hover);
 }
 
 /* ==========================================================================
