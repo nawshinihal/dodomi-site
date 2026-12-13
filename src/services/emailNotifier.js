@@ -35,6 +35,53 @@ function getEmailConfig() {
   };
 }
 
+function getFormspreeEndpoint() {
+  return String(process.env.FORMSPREE_ENDPOINT || "").trim();
+}
+
+/**
+ * Forwards structured order or inquiry data asynchronously to FORMSPREE_ENDPOINT
+ * (when configured in env) with Accept: application/json. Never throws.
+ */
+async function forwardToFormspree(payload, label) {
+  const endpoint = getFormspreeEndpoint();
+  if (!endpoint) {
+    return { sent: false, skipped: true, reason: "missing_formspree_endpoint" };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+
+    if (!response.ok) {
+      const bodyText = await response.text().catch(() => "");
+      console.error(
+        `[formspree] Error forwarding ${label} (HTTP ${response.status}): ${bodyText || response.statusText}`
+      );
+      return { sent: false, status: response.status, error: bodyText || response.statusText };
+    }
+
+    console.log(`[formspree] Forwarded ${label} successfully.`);
+    return { sent: true };
+  } catch (err) {
+    const reason = err && err.name === "AbortError" ? "Request timed out" : err.message;
+    console.error(`[formspree] Failed forwarding ${label}: ${reason}`);
+    return { sent: false, error: reason };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Sends an email via the Resend HTTP API (https://api.resend.com/emails).
  * Safe to invoke fire-and-forget: never throws unhandled errors and logs clearly.
@@ -173,6 +220,11 @@ function buildOrderEmailContent(order) {
 
         <table style="width:100%;max-width:280px;margin-left:auto;border-collapse:collapse;font-size:14px;">
           <tr><td style="padding:4px 0;color:#6c5c58;">Subtotal</td><td style="padding:4px 0;text-align:right;">${formatBDT(order.subtotal)}</td></tr>
+          ${
+            order.discountAmount > 0
+              ? `<tr><td style="padding:4px 0;color:#403030;font-weight:600;">Discount${order.promoCode ? ` (${escapeHtml(order.promoCode)})` : ""}</td><td style="padding:4px 0;text-align:right;color:#403030;font-weight:600;">-${formatBDT(order.discountAmount)}</td></tr>`
+              : ""
+          }
           <tr><td style="padding:4px 0;color:#6c5c58;">Delivery (${escapeHtml(zoneLabel)})</td><td style="padding:4px 0;text-align:right;">${formatBDT(order.deliveryFee)}</td></tr>
           <tr><td style="padding:8px 0 0;border-top:2px solid #403030;font-weight:700;">Grand Total</td><td style="padding:8px 0 0;border-top:2px solid #403030;text-align:right;font-weight:700;font-size:16px;">${formatBDT(order.totalAmount)}</td></tr>
         </table>
@@ -202,6 +254,9 @@ function buildOrderEmailContent(order) {
     itemsText,
     ``,
     `Subtotal: ${formatBDT(order.subtotal)}`,
+    order.discountAmount > 0
+      ? `Discount${order.promoCode ? ` (${order.promoCode})` : ""}: -${formatBDT(order.discountAmount)}`
+      : null,
     `Delivery Fee: ${formatBDT(order.deliveryFee)}`,
     `Grand Total: ${formatBDT(order.totalAmount)}`
   ]
@@ -281,12 +336,55 @@ function buildInquiryEmailContent(inquiry) {
 
 async function notifyNewOrder(order) {
   const email = buildOrderEmailContent(order);
-  return sendResendEmail(email);
+  const itemsList = (Array.isArray(order.items) ? order.items : [])
+    .map((i) => `${i.sku} ${i.name} x${i.quantity} (${formatBDT(i.lineTotal)})`)
+    .join("; ");
+
+  const formspreePayload = {
+    type: "goods_order",
+    _subject: email.subject,
+    order_number: order.orderNumber,
+    customer_name: order.customerName,
+    customer_phone: order.customerPhone,
+    email: order.customerEmail || "no-reply@dodomi.local",
+    delivery_zone: order.deliveryZoneLabel || order.deliveryZone,
+    shipping_address: order.shippingAddress,
+    notes: order.notes || "",
+    payment_method: order.paymentMethod === "bkash" ? "bKash Send Money" : "Cash on Delivery (COD)",
+    subtotal: formatBDT(order.subtotal),
+    promo_code: order.promoCode || "",
+    discount: order.discountAmount > 0 ? `-${formatBDT(order.discountAmount)}` : "৳0",
+    delivery_fee: formatBDT(order.deliveryFee),
+    grand_total: formatBDT(order.totalAmount),
+    items: itemsList
+  };
+
+  const [resendRes, formspreeRes] = await Promise.all([
+    sendResendEmail(email),
+    forwardToFormspree(formspreePayload, `order ${order.orderNumber}`)
+  ]);
+  return { ...resendRes, formspree: formspreeRes };
 }
 
 async function notifyNewInquiry(inquiry) {
   const email = buildInquiryEmailContent(inquiry);
-  return sendResendEmail(email);
+  const formspreePayload = {
+    inquiry_type: inquiry.inquiryType,
+    _subject: email.subject,
+    category: inquiry.serviceCategory,
+    business_name: inquiry.businessName || "",
+    order_number: inquiry.orderNumber || "",
+    name: inquiry.name || "",
+    email: inquiry.email,
+    phone: inquiry.phone || "",
+    message: inquiry.message
+  };
+
+  const [resendRes, formspreeRes] = await Promise.all([
+    sendResendEmail(email),
+    forwardToFormspree(formspreePayload, `${inquiry.inquiryType} inquiry #${inquiry.id || ""}`)
+  ]);
+  return { ...resendRes, formspree: formspreeRes };
 }
 
 async function notifyBkashVerification(data) {
@@ -323,6 +421,8 @@ async function notifyBkashVerification(data) {
 
 module.exports = {
   getEmailConfig,
+  getFormspreeEndpoint,
+  forwardToFormspree,
   sendResendEmail,
   buildOrderEmailContent,
   buildInquiryEmailContent,

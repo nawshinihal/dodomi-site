@@ -129,9 +129,18 @@
             class="admin-tab"
             role="tab"
             aria-selected="false"
+            data-admin-tab="inquiries"
+          >
+            Quotes &amp; Inquiries
+          </button>
+          <button
+            type="button"
+            class="admin-tab"
+            role="tab"
+            aria-selected="false"
             data-admin-tab="settings"
           >
-            Payment Settings
+            Payment &amp; Promos
           </button>
         </div>
 
@@ -226,10 +235,21 @@
                 <p class="admin-taxonomy-hint" id="np-subcategory-hint"></p>
               </div>
             </div>
-            <div class="form-row-2">
+            <div class="form-row-3">
               <div class="form-group">
                 <label class="form-label" for="np-price">Price (৳) *</label>
                 <input type="number" id="np-price" class="form-input" min="0" step="1" value="250" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="np-compare-price">Regular Price (৳)</label>
+                <input
+                  type="number"
+                  id="np-compare-price"
+                  class="form-input"
+                  min="0"
+                  step="1"
+                  placeholder="Optional (strikethrough)"
+                />
               </div>
               <div class="form-group">
                 <label class="form-label" for="np-stock">Stock *</label>
@@ -282,7 +302,25 @@
           </div>
         </div>
 
-        <!-- Tab 4: Payment Settings -->
+        <!-- Tab 4: Quotes & Inquiries -->
+        <div class="admin-panel" id="panel-inquiries" hidden>
+          <div class="admin-filters admin-filters-2">
+            <select id="filter-inquiry-type" class="form-input form-select">
+              <option value="">All Submissions (Labs + Help)</option>
+              <option value="software_solution">Labs Software Quotes Only</option>
+              <option value="general_help">General Help Inquiries Only</option>
+            </select>
+            <select id="filter-inquiry-status" class="form-input form-select">
+              <option value="">All Statuses</option>
+              <option value="new">New</option>
+              <option value="contacted">Contacted</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+          <div id="admin-inquiries-list" class="admin-cards-stack"></div>
+        </div>
+
+        <!-- Tab 5: Payment & Promos -->
         <div class="admin-panel" id="panel-settings" hidden>
           <form id="admin-payment-settings-form" class="admin-add-card admin-settings-card" novalidate>
             <div class="admin-add-head">
@@ -326,6 +364,80 @@
               </button>
             </div>
           </form>
+
+          <!-- Compact Promo / Sale Codes Manager -->
+          <div class="admin-add-card admin-settings-card">
+            <div class="admin-add-head">
+              <h3 class="admin-add-title">Promo &amp; Sale Codes</h3>
+              <span class="admin-settings-badge" id="promo-count-badge">0 CODES</span>
+            </div>
+            <form id="admin-promo-form" class="admin-promo-form" novalidate>
+              <div class="admin-promo-grid">
+                <div class="form-group">
+                  <label class="form-label" for="promo-code-input">Code *</label>
+                  <input
+                    type="text"
+                    id="promo-code-input"
+                    class="form-input"
+                    placeholder="e.g. SAVE10"
+                    maxlength="32"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="promo-type-select">Type</label>
+                  <select id="promo-type-select" class="form-input form-select">
+                    <option value="percent">% Off</option>
+                    <option value="fixed">Fixed (৳)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="promo-value-input">Value *</label>
+                  <input
+                    type="number"
+                    id="promo-value-input"
+                    class="form-input"
+                    min="1"
+                    step="1"
+                    placeholder="10"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="promo-min-input">Min Order (৳)</label>
+                  <input
+                    type="number"
+                    id="promo-min-input"
+                    class="form-input"
+                    min="0"
+                    step="1"
+                    value="0"
+                  />
+                </div>
+                <div class="form-group admin-promo-submit-col">
+                  <button type="submit" class="btn btn-primary btn-sm btn-full" id="promo-create-btn">
+                    Add Code
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div class="admin-table-wrap admin-promo-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Discount</th>
+                    <th>Min Subtotal</th>
+                    <th>Uses</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-promos-tbody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
     </div>

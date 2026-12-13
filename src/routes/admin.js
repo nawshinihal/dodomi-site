@@ -10,6 +10,7 @@ const { generateWebpPair, sanitizeBaseName } = require("../services/imageOptimiz
 const { deleteProductAssets } = require("../services/storage");
 const { formatProduct, SEEDED_DEFAULT_IMAGES } = require("./products");
 const { formatOrder } = require("./orders");
+const { normalizePromoCode, formatPromo } = require("./promos");
 const { validateTaxonomy, getDefaultSubcategory } = require("../config/catalogTaxonomy");
 const { getBkashConfigAsync, parseValidBkashNumber } = require("../config/store");
 
@@ -224,6 +225,52 @@ router.patch("/orders/:id/status", async (req, res, next) => {
 
       return res.json({
         order: formatOrder(updatedRes.rows[0], itemsRes.rows, verifRes.rows)
+      });
+    } catch (err) {
+      await client.query("ROLLBACK");
+      throw err;
+    } finally {
+      client.release();
+    }
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// DELETE /api/admin/orders/:orderNumber — Permanently delete an order & its line items
+router.delete("/orders/:orderNumber", async (req, res, next) => {
+  const rawParam = String(req.params.orderNumber || "").trim();
+
+  try {
+    if (!rawParam) {
+      throw new AppError(400, "Order number is required.");
+    }
+
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+
+      const isNumericId = /^\d+$/.test(rawParam);
+      const foundRes = await client.query(
+        isNumericId
+          ? `SELECT id, order_number FROM orders WHERE UPPER(order_number) = $1 OR id = $2 FOR UPDATE`
+          : `SELECT id, order_number FROM orders WHERE UPPER(order_number) = $1 FOR UPDATE`,
+        isNumericId ? [rawParam.toUpperCase(), Number.parseInt(rawParam, 10)] : [rawParam.toUpperCase()]
+      );
+
+      if (foundRes.rows.length === 0) {
+        throw new AppError(404, "Order not found.");
+      }
+
+      const target = foundRes.rows[0];
+      // order_items and payment_verifications cascade automatically via ON DELETE CASCADE
+      await client.query(`DELETE FROM orders WHERE id = $1`, [target.id]);
+      await client.query("COMMIT");
+
+      return res.json({
+        deleted: true,
+        id: target.id,
+        orderNumber: target.order_number
       });
     } catch (err) {
       await client.query("ROLLBACK");
@@ -488,6 +535,10 @@ router.post("/products", async (req, res, next) => {
     const subcategory = validTax.subcategory;
     const sizeLabel = String(b.sizeLabel || "").trim();
     const price = Number.parseInt(b.price, 10);
+    const rawCompareAt =
+      b.compareAtPrice === undefined || b.compareAtPrice === null || String(b.compareAtPrice).trim() === ""
+        ? null
+        : Number.parseInt(b.compareAtPrice, 10);
     const stockQty = Number.parseInt(b.stockQty, 10);
     const imageUrl = String(b.imageUrl || "").trim();
     const thumbnailUrl = String(b.thumbnailUrl || imageUrl).trim();
@@ -502,6 +553,9 @@ router.post("/products", async (req, res, next) => {
     if (!Number.isInteger(price) || price < 0) {
       throw new AppError(400, "Price must be a non-negative integer in BDT.");
     }
+    if (rawCompareAt !== null && (!Number.isInteger(rawCompareAt) || rawCompareAt < 0)) {
+      throw new AppError(400, "Regular / compare-at price must be a non-negative integer in BDT.");
+    }
     if (!Number.isInteger(stockQty) || stockQty < 0) {
       throw new AppError(400, "Stock quantity must be a non-negative integer.");
     }
@@ -509,11 +563,11 @@ router.post("/products", async (req, res, next) => {
     const result = await query(
       `INSERT INTO products (
          sku, slug, group_key, name, variant_label, category, subcategory, size_label,
-         price, stock_qty, image_url, thumbnail_url, image_transform, summary,
+         price, compare_at_price, stock_qty, image_url, thumbnail_url, image_transform, summary,
          composition_label, composition, usage_label, usage_guide,
          specs_json, benefits_json, is_active, sort_order
        )
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19::jsonb,$20::jsonb,$21,$22)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20::jsonb,$21::jsonb,$22,$23)
        RETURNING *`,
       [
         sku,
@@ -525,6 +579,7 @@ router.post("/products", async (req, res, next) => {
         subcategory,
         sizeLabel,
         price,
+        rawCompareAt,
         stockQty,
         imageUrl,
         thumbnailUrl,
@@ -567,6 +622,19 @@ router.patch("/products/:id", async (req, res, next) => {
       }
       params.push(price);
       updates.push(`price = $${params.length}`);
+    }
+
+    if (b.compareAtPrice !== undefined) {
+      if (b.compareAtPrice === null || String(b.compareAtPrice).trim() === "") {
+        updates.push(`compare_at_price = NULL`);
+      } else {
+        const cmp = Number.parseInt(b.compareAtPrice, 10);
+        if (!Number.isInteger(cmp) || cmp < 0) {
+          throw new AppError(400, "Regular / compare-at price must be a non-negative integer.");
+        }
+        params.push(cmp);
+        updates.push(`compare_at_price = $${params.length}`);
+      }
     }
 
     if (b.stockQty !== undefined) {
@@ -822,17 +890,237 @@ router.delete("/products/:id", async (req, res, next) => {
 router.get("/inquiries", async (req, res, next) => {
   try {
     const typeFilter = String(req.query.type || "").trim().toLowerCase();
+    const statusFilter = String(req.query.status || "").trim().toLowerCase();
+    const conditions = [];
     const params = [];
-    let where = "";
+
     if (["software_solution", "general_help"].includes(typeFilter)) {
       params.push(typeFilter);
-      where = `WHERE inquiry_type = $1`;
+      conditions.push(`inquiry_type = $${params.length}`);
     }
+
+    if (["new", "contacted", "closed"].includes(statusFilter)) {
+      params.push(statusFilter);
+      conditions.push(`status = $${params.length}`);
+    }
+
+    const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
     const result = await query(
       `SELECT * FROM inquiries ${where} ORDER BY created_at DESC LIMIT 200`,
       params
     );
-    return res.json({ inquiries: result.rows });
+
+    const inquiries = result.rows.map((row) => ({
+      id: row.id,
+      inquiryType: row.inquiry_type,
+      serviceCategory: row.service_category,
+      name: row.name,
+      email: row.email,
+      phone: row.phone,
+      businessName: row.business_name,
+      orderNumber: row.order_number,
+      message: row.message,
+      status: row.status,
+      createdAt: row.created_at
+    }));
+
+    return res.json({ inquiries });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// PATCH /api/admin/inquiries/:id/status — Update status (new, contacted, closed)
+router.patch("/inquiries/:id/status", async (req, res, next) => {
+  const inquiryId = Number.parseInt(req.params.id, 10);
+  const status = String((req.body && req.body.status) || "").trim().toLowerCase();
+
+  try {
+    if (!Number.isInteger(inquiryId) || inquiryId <= 0) {
+      throw new AppError(400, "Invalid inquiry ID.");
+    }
+    if (!["new", "contacted", "closed"].includes(status)) {
+      throw new AppError(400, "Status must be 'new', 'contacted', or 'closed'.");
+    }
+
+    const result = await query(
+      `UPDATE inquiries SET status = $1 WHERE id = $2 RETURNING *`,
+      [status, inquiryId]
+    );
+
+    if (result.rows.length === 0) {
+      throw new AppError(404, "Inquiry not found.");
+    }
+
+    const row = result.rows[0];
+    return res.json({
+      inquiry: {
+        id: row.id,
+        inquiryType: row.inquiry_type,
+        serviceCategory: row.service_category,
+        email: row.email,
+        status: row.status
+      }
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// DELETE /api/admin/inquiries/:id — Permanently remove an inquiry / quote record
+router.delete("/inquiries/:id", async (req, res, next) => {
+  const inquiryId = Number.parseInt(req.params.id, 10);
+
+  try {
+    if (!Number.isInteger(inquiryId) || inquiryId <= 0) {
+      throw new AppError(400, "Invalid inquiry ID.");
+    }
+
+    const result = await query(`DELETE FROM inquiries WHERE id = $1 RETURNING id`, [inquiryId]);
+    if (result.rows.length === 0) {
+      throw new AppError(404, "Inquiry not found.");
+    }
+
+    return res.json({ deleted: true, id: inquiryId });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// GET /api/admin/promos — List all promo / sale codes
+router.get("/promos", async (req, res, next) => {
+  try {
+    const result = await query(
+      `SELECT * FROM promo_codes ORDER BY is_active DESC, created_at DESC LIMIT 100`
+    );
+    return res.json({ promos: result.rows.map(formatPromo) });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// POST /api/admin/promos — Create a new promo / sale code
+router.post("/promos", async (req, res, next) => {
+  const b = req.body || {};
+  try {
+    const code = normalizePromoCode(b.code);
+    const discountType = String(b.discountType || "percent").trim().toLowerCase();
+    const discountValue = Number.parseInt(b.discountValue, 10);
+    const minSubtotal =
+      b.minSubtotal === undefined || b.minSubtotal === null || String(b.minSubtotal).trim() === ""
+        ? 0
+        : Number.parseInt(b.minSubtotal, 10);
+    const isActive = b.isActive !== false;
+
+    if (!code || !/^[A-Z0-9_-]{2,32}$/.test(code)) {
+      throw new AppError(
+        400,
+        "Promo code must be 2–32 letters, numbers, hyphens, or underscores (no spaces)."
+      );
+    }
+    if (!["percent", "fixed"].includes(discountType)) {
+      throw new AppError(400, "Discount type must be 'percent' or 'fixed'.");
+    }
+    if (!Number.isInteger(discountValue) || discountValue <= 0) {
+      throw new AppError(400, "Discount value must be a positive whole number.");
+    }
+    if (discountType === "percent" && discountValue > 100) {
+      throw new AppError(400, "Percentage discount cannot exceed 100%.");
+    }
+    if (!Number.isInteger(minSubtotal) || minSubtotal < 0) {
+      throw new AppError(400, "Minimum subtotal must be 0 or a positive integer in BDT.");
+    }
+
+    const result = await query(
+      `INSERT INTO promo_codes (code, discount_type, discount_value, min_subtotal, is_active)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING *`,
+      [code, discountType, discountValue, minSubtotal, isActive]
+    );
+
+    return res.status(201).json({ promo: formatPromo(result.rows[0]) });
+  } catch (err) {
+    if (err && err.code === "23505") {
+      return next(new AppError(409, "A promo code with that name already exists."));
+    }
+    return next(err);
+  }
+});
+
+// PATCH /api/admin/promos/:id — Toggle active/inactive or update discount value
+router.patch("/promos/:id", async (req, res, next) => {
+  const promoId = Number.parseInt(req.params.id, 10);
+  const b = req.body || {};
+
+  try {
+    if (!Number.isInteger(promoId) || promoId <= 0) {
+      throw new AppError(400, "Invalid promo code ID.");
+    }
+
+    const updates = [];
+    const params = [];
+
+    if (b.isActive !== undefined) {
+      params.push(Boolean(b.isActive));
+      updates.push(`is_active = $${params.length}`);
+    }
+    if (b.discountValue !== undefined) {
+      const val = Number.parseInt(b.discountValue, 10);
+      if (!Number.isInteger(val) || val <= 0) {
+        throw new AppError(400, "Discount value must be a positive integer.");
+      }
+      params.push(val);
+      updates.push(`discount_value = $${params.length}`);
+    }
+    if (b.minSubtotal !== undefined) {
+      const minSub = Number.parseInt(b.minSubtotal, 10);
+      if (!Number.isInteger(minSub) || minSub < 0) {
+        throw new AppError(400, "Minimum subtotal must be 0 or greater.");
+      }
+      params.push(minSub);
+      updates.push(`min_subtotal = $${params.length}`);
+    }
+
+    if (updates.length === 0) {
+      throw new AppError(400, "No valid fields provided to update promo code.");
+    }
+
+    updates.push("updated_at = NOW()");
+    params.push(promoId);
+
+    const result = await query(
+      `UPDATE promo_codes SET ${updates.join(", ")} WHERE id = $${params.length} RETURNING *`,
+      params
+    );
+
+    if (result.rows.length === 0) {
+      throw new AppError(404, "Promo code not found.");
+    }
+
+    return res.json({ promo: formatPromo(result.rows[0]) });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// DELETE /api/admin/promos/:id — Permanently delete a promo code
+router.delete("/promos/:id", async (req, res, next) => {
+  const promoId = Number.parseInt(req.params.id, 10);
+
+  try {
+    if (!Number.isInteger(promoId) || promoId <= 0) {
+      throw new AppError(400, "Invalid promo code ID.");
+    }
+
+    const result = await query(
+      `DELETE FROM promo_codes WHERE id = $1 RETURNING id, code`,
+      [promoId]
+    );
+    if (result.rows.length === 0) {
+      throw new AppError(404, "Promo code not found.");
+    }
+
+    return res.json({ deleted: true, id: result.rows[0].id, code: result.rows[0].code });
   } catch (err) {
     return next(err);
   }

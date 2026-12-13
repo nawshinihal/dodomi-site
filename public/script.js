@@ -278,6 +278,7 @@
   var selectedVariantByGroup = {};
   var selectedCategory = "ALL";
   var selectedSubcategory = "ALL";
+  var appliedPromo = null; // { code, discountType, discountValue, minSubtotal }
   var cart = []; // [{ productId, quantity }]
   var activeInvoiceOrder = null;
   var activeInvoicePhone = "";
@@ -813,13 +814,22 @@
 
       var priceBlock = document.createElement("div");
       priceBlock.className = "product-price-block";
+      var priceRow = document.createElement("div");
+      priceRow.className = "price-inline-row";
+      if (activeProduct.compareAtPrice && activeProduct.compareAtPrice > activeProduct.price) {
+        var compareS = document.createElement("s");
+        compareS.className = "price-compare";
+        compareS.textContent = formatBDT(activeProduct.compareAtPrice);
+        priceRow.appendChild(compareS);
+      }
       var priceSpan = document.createElement("span");
       priceSpan.className = "product-price-bdt";
       priceSpan.textContent = formatBDT(activeProduct.price);
+      priceRow.appendChild(priceSpan);
       var stockSpan = document.createElement("span");
       stockSpan.className = "stock-badge " + stockInfo.cls;
       stockSpan.textContent = stockInfo.text;
-      priceBlock.appendChild(priceSpan);
+      priceBlock.appendChild(priceRow);
       priceBlock.appendChild(stockSpan);
 
       header.appendChild(titleWrap);
@@ -923,7 +933,15 @@
       product.category + (product.subcategory ? " · " + product.subcategory : "");
     drawerTitle.textContent =
       product.name + (product.variantLabel ? " — " + product.variantLabel : "");
-    drawerPrice.textContent = formatBDT(product.price);
+    drawerPrice.textContent = "";
+    if (product.compareAtPrice && product.compareAtPrice > product.price) {
+      var drawerCmp = document.createElement("s");
+      drawerCmp.className = "price-compare";
+      drawerCmp.textContent = formatBDT(product.compareAtPrice);
+      drawerPrice.appendChild(drawerCmp);
+      drawerPrice.appendChild(document.createTextNode(" "));
+    }
+    drawerPrice.appendChild(document.createTextNode(formatBDT(product.price)));
     drawerSize.textContent = product.sizeLabel;
     drawerStock.textContent = stockInfo.text;
     drawerStock.className = "stock-badge " + stockInfo.cls;
@@ -1107,6 +1125,13 @@
   var checkoutForm = document.getElementById("checkout-form");
   var coZone = document.getElementById("co-zone");
   var coSubtotal = document.getElementById("co-subtotal");
+  var coPromoInput = document.getElementById("co-promo-input");
+  var coPromoApplyBtn = document.getElementById("co-promo-apply-btn");
+  var coPromoRemoveBtn = document.getElementById("co-promo-remove-btn");
+  var coPromoFeedback = document.getElementById("co-promo-feedback");
+  var coDiscountRow = document.getElementById("co-discount-row");
+  var coDiscountLabel = document.getElementById("co-discount-label");
+  var coDiscountAmount = document.getElementById("co-discount-amount");
   var coDeliveryLabel = document.getElementById("co-delivery-label");
   var coDeliveryFee = document.getElementById("co-delivery-fee");
   var coTotal = document.getElementById("co-total");
@@ -1383,12 +1408,59 @@
     syncPaymentSelectionUI();
   }
 
+  function setPromoFeedback(msg, type) {
+    if (!coPromoFeedback) return;
+    coPromoFeedback.className = "promo-feedback" + (type ? " is-" + type : "");
+    coPromoFeedback.textContent = msg || "";
+  }
+
+  function clearAppliedPromo(feedbackMsg, feedbackType) {
+    appliedPromo = null;
+    if (coPromoInput) {
+      coPromoInput.readOnly = false;
+      if (!feedbackMsg) coPromoInput.value = "";
+    }
+    if (coPromoApplyBtn) coPromoApplyBtn.hidden = false;
+    if (coPromoRemoveBtn) coPromoRemoveBtn.hidden = true;
+    setPromoFeedback(feedbackMsg || "", feedbackType || "");
+  }
+
+  function computeAppliedPromoDiscount(subtotal) {
+    if (!appliedPromo) return 0;
+    if (appliedPromo.minSubtotal > 0 && subtotal < appliedPromo.minSubtotal) {
+      var minText = formatBDT(appliedPromo.minSubtotal);
+      var codeText = appliedPromo.code;
+      clearAppliedPromo(
+        "Removed " + codeText + " (requires minimum subtotal of " + minText + ").",
+        "error"
+      );
+      return 0;
+    }
+    var disc = 0;
+    if (appliedPromo.discountType === "percent") {
+      disc = Math.round((subtotal * appliedPromo.discountValue) / 100);
+    } else {
+      disc = appliedPromo.discountValue;
+    }
+    return Math.max(0, Math.min(subtotal, Math.floor(disc)));
+  }
+
   function updateCheckoutTotals() {
     var subtotal = getCartSubtotal();
+    var discount = computeAppliedPromoDiscount(subtotal);
     var zone = getDeliveryZone(coZone ? coZone.value : "inside_rajshahi");
-    var total = subtotal + zone.fee;
+    var total = Math.max(0, subtotal - discount) + zone.fee;
 
     if (coSubtotal) coSubtotal.textContent = formatBDT(subtotal);
+    if (coDiscountRow) {
+      coDiscountRow.hidden = !(appliedPromo && discount > 0);
+      if (coDiscountLabel && appliedPromo) {
+        coDiscountLabel.textContent = "Discount (" + appliedPromo.code + ")";
+      }
+      if (coDiscountAmount) {
+        coDiscountAmount.textContent = "-" + formatBDT(discount);
+      }
+    }
     if (coDeliveryLabel) coDeliveryLabel.textContent = "Delivery (" + zone.label + ")";
     if (coDeliveryFee) coDeliveryFee.textContent = formatBDT(zone.fee);
     if (coTotal) coTotal.textContent = formatBDT(total);
@@ -1488,6 +1560,74 @@
     coZone.addEventListener("change", updateCheckoutTotals);
   }
 
+  if (coPromoApplyBtn) {
+    coPromoApplyBtn.addEventListener("click", function () {
+      var rawCode = coPromoInput ? coPromoInput.value.trim().toUpperCase() : "";
+      var subtotal = getCartSubtotal();
+
+      if (!rawCode) {
+        setPromoFeedback("Enter a promo or sale code first.", "error");
+        if (coPromoInput) coPromoInput.focus();
+        return;
+      }
+      if (subtotal <= 0) {
+        setPromoFeedback("Add items to your cart first.", "error");
+        return;
+      }
+
+      coPromoApplyBtn.disabled = true;
+      coPromoApplyBtn.textContent = "Checking...";
+      setPromoFeedback("", "");
+
+      fetch("/api/promos/validate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({ code: rawCode, subtotal: subtotal })
+      })
+        .then(function (res) {
+          return res.json().then(function (data) {
+            return { ok: res.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (!result.ok || !result.data || !result.data.promo) {
+            setPromoFeedback(
+              (result.data && result.data.error) || "Invalid or inactive promo code.",
+              "error"
+            );
+            return;
+          }
+          appliedPromo = result.data.promo;
+          if (coPromoInput) {
+            coPromoInput.value = appliedPromo.code;
+            coPromoInput.readOnly = true;
+          }
+          coPromoApplyBtn.hidden = true;
+          if (coPromoRemoveBtn) coPromoRemoveBtn.hidden = false;
+          var savedText = formatBDT(result.data.discountAmount);
+          setPromoFeedback("Code " + appliedPromo.code + " applied — saving " + savedText + ".", "success");
+          updateCheckoutTotals();
+        })
+        .catch(function () {
+          setPromoFeedback("Could not verify promo code right now.", "error");
+        })
+        .finally(function () {
+          coPromoApplyBtn.disabled = false;
+          coPromoApplyBtn.textContent = "Apply";
+        });
+    });
+  }
+
+  if (coPromoRemoveBtn) {
+    coPromoRemoveBtn.addEventListener("click", function () {
+      clearAppliedPromo("", "");
+      updateCheckoutTotals();
+    });
+  }
+
   if (checkoutForm) {
     checkoutForm.querySelectorAll('input[name="paymentMethod"]').forEach(function (radio) {
       radio.addEventListener("change", syncPaymentSelectionUI);
@@ -1513,6 +1653,7 @@
         shippingAddress: String(formData.get("shippingAddress") || "").trim(),
         deliveryZone: String(formData.get("deliveryZone") || "inside_rajshahi"),
         paymentMethod: getSelectedPaymentMethod(),
+        promoCode: appliedPromo ? appliedPromo.code : undefined,
         notes: String(formData.get("notes") || "").trim(),
         items: cart.map(function (i) {
           return { productId: i.productId, quantity: i.quantity };
@@ -1559,6 +1700,7 @@
           cart = [];
           saveCartToStorage();
           updateCartCountBadge();
+          clearAppliedPromo("", "");
           checkoutForm.reset();
           syncPaymentOptionsAvailability();
           closeCartDrawer();
@@ -1745,6 +1887,9 @@
   var invNotesLine = document.getElementById("inv-notes-line");
   var invItemsBody = document.getElementById("inv-items-body");
   var invSubtotal = document.getElementById("inv-subtotal");
+  var invDiscountRow = document.getElementById("inv-discount-row");
+  var invDiscountLabel = document.getElementById("inv-discount-label");
+  var invDiscountAmount = document.getElementById("inv-discount-amount");
   var invDeliveryRowLabel = document.getElementById("inv-delivery-row-label");
   var invDeliveryFee = document.getElementById("inv-delivery-fee");
   var invGrandTotal = document.getElementById("inv-grand-total");
@@ -1838,6 +1983,19 @@
     });
 
     invSubtotal.textContent = formatBDT(order.subtotal);
+    if (invDiscountRow) {
+      var hasDiscount = Number(order.discountAmount || 0) > 0;
+      invDiscountRow.hidden = !hasDiscount;
+      if (hasDiscount) {
+        if (invDiscountLabel) {
+          invDiscountLabel.textContent =
+            "Discount" + (order.promoCode ? " (" + order.promoCode + ")" : "");
+        }
+        if (invDiscountAmount) {
+          invDiscountAmount.textContent = "-" + formatBDT(order.discountAmount);
+        }
+      }
+    }
     invDeliveryRowLabel.textContent =
       "Delivery (" + (order.deliveryZoneLabel || order.deliveryZone) + ")";
     invDeliveryFee.textContent = formatBDT(order.deliveryFee);
@@ -2131,17 +2289,23 @@
                 return { ok: false };
               });
 
-      var formspreeReq = fetch(endpoint, {
-        method: "POST",
-        body: formData,
-        headers: { Accept: "application/json" }
-      })
-        .then(function (r) {
-          return { ok: r.ok };
-        })
-        .catch(function () {
-          return { ok: false };
-        });
+      var skipClientFormspree =
+        window.location.protocol !== "file:" &&
+        Boolean(storeConfig && storeConfig.serverFormspreeConfigured);
+
+      var formspreeReq = skipClientFormspree
+        ? Promise.resolve({ ok: false })
+        : fetch(endpoint, {
+            method: "POST",
+            body: formData,
+            headers: { Accept: "application/json" }
+          })
+            .then(function (r) {
+              return { ok: r.ok };
+            })
+            .catch(function () {
+              return { ok: false };
+            });
 
       Promise.all([backendReq, formspreeReq])
         .then(function (results) {

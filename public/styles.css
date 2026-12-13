@@ -1951,6 +1951,65 @@ textarea {
   line-height: 1.5;
 }
 
+.price-inline-row {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.price-compare {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.promo-code-box {
+  margin-bottom: 14px;
+}
+
+.promo-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.promo-input-row .form-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  text-transform: uppercase;
+}
+
+.promo-feedback {
+  margin: 6px 0 0;
+  min-height: 1.2em;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.promo-feedback.is-success {
+  color: var(--color-primary);
+}
+
+.promo-feedback.is-error {
+  color: var(--color-accent);
+}
+
+.summary-row-discount,
+.inv-discount-row {
+  color: var(--color-primary);
+}
+
+.summary-row-discount[hidden],
+.inv-discount-row[hidden] {
+  display: none;
+}
+
 .checkout-totals-box {
   padding: 14px 16px;
   background: var(--bg-surface);

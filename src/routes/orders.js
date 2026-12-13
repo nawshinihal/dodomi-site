@@ -12,6 +12,7 @@ const {
 const { AppError } = require("../middleware/errorHandler");
 const { createRateLimiter } = require("../middleware/rateLimit");
 const { notifyNewOrder } = require("../services/emailNotifier");
+const { normalizePromoCode, calculatePromoDiscount } = require("./promos");
 
 const router = express.Router();
 
@@ -50,6 +51,8 @@ function formatOrder(row, items = [], verifications = []) {
     paymentStatus: row.payment_status,
     orderStatus: row.order_status,
     subtotal: row.subtotal,
+    promoCode: row.promo_code || null,
+    discountAmount: Number(row.discount_amount || 0),
     deliveryFee: row.delivery_fee,
     totalAmount: row.total_amount,
     createdAt: row.created_at,
@@ -87,6 +90,7 @@ router.post("/", orderWriteLimiter, async (req, res, next) => {
   const shippingAddress = String(body.shippingAddress || "").trim();
   const deliveryZone = String(body.deliveryZone || "").trim();
   const paymentMethod = String(body.paymentMethod || "").trim().toLowerCase();
+  const rawPromoCode = normalizePromoCode(body.promoCode);
   const notes = String(body.notes || "").trim().slice(0, 500) || null;
   const rawItems = Array.isArray(body.items) ? body.items : [];
 
@@ -203,8 +207,26 @@ router.post("/", orderWriteLimiter, async (req, res, next) => {
         });
       }
 
+      let appliedPromoCode = null;
+      let appliedPromoId = null;
+      let discountAmount = 0;
+
+      if (rawPromoCode) {
+        const promoRes = await client.query(
+          `SELECT * FROM promo_codes WHERE UPPER(code) = $1 FOR UPDATE`,
+          [rawPromoCode]
+        );
+        if (promoRes.rows.length === 0) {
+          throw new AppError(400, `Promo code "${rawPromoCode}" is invalid.`);
+        }
+        const promoRow = promoRes.rows[0];
+        discountAmount = calculatePromoDiscount(promoRow, subtotal);
+        appliedPromoCode = promoRow.code;
+        appliedPromoId = promoRow.id;
+      }
+
       const deliveryFee = zoneConfig.fee;
-      const totalAmount = subtotal + deliveryFee;
+      const totalAmount = Math.max(0, subtotal - discountAmount) + deliveryFee;
       const paymentStatus = paymentMethod === "cod" ? "cod_due" : "pending";
 
       // Generate collision-safe order_number
@@ -217,9 +239,9 @@ router.post("/", orderWriteLimiter, async (req, res, next) => {
                order_number, customer_name, customer_phone, customer_email,
                shipping_address, delivery_zone, notes,
                payment_method, payment_status, order_status,
-               subtotal, delivery_fee, total_amount
+               subtotal, promo_code, discount_amount, delivery_fee, total_amount
              )
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12, $13, $14)
              RETURNING *`,
             [
               candidate,
@@ -232,6 +254,8 @@ router.post("/", orderWriteLimiter, async (req, res, next) => {
               paymentMethod,
               paymentStatus,
               subtotal,
+              appliedPromoCode,
+              discountAmount,
               deliveryFee,
               totalAmount
             ]
@@ -244,6 +268,15 @@ router.post("/", orderWriteLimiter, async (req, res, next) => {
           }
           throw err;
         }
+      }
+
+      if (appliedPromoId) {
+        await client.query(
+          `UPDATE promo_codes
+           SET usage_count = usage_count + 1, updated_at = NOW()
+           WHERE id = $1`,
+          [appliedPromoId]
+        );
       }
 
       const insertedItems = [];

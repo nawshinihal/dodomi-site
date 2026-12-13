@@ -749,10 +749,37 @@
             />
           </div>
 
+          <div class="promo-code-box">
+            <label class="form-label" for="co-promo-input">
+              Promo / Sale Code <span class="optional-tag">(Optional)</span>
+            </label>
+            <div class="promo-input-row">
+              <input
+                type="text"
+                id="co-promo-input"
+                class="form-input"
+                placeholder="Enter promo code"
+                maxlength="32"
+                autocomplete="off"
+              />
+              <button type="button" class="btn btn-secondary btn-sm" id="co-promo-apply-btn">
+                Apply
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="co-promo-remove-btn" hidden>
+                Remove
+              </button>
+            </div>
+            <p class="promo-feedback" id="co-promo-feedback" role="status" aria-live="polite"></p>
+          </div>
+
           <div class="checkout-totals-box">
             <div class="summary-row">
               <span>Subtotal</span>
               <span id="co-subtotal">৳0</span>
+            </div>
+            <div class="summary-row summary-row-discount" id="co-discount-row" hidden>
+              <span id="co-discount-label">Discount</span>
+              <span id="co-discount-amount">-৳0</span>
             </div>
             <div class="summary-row">
               <span id="co-delivery-label">Delivery (Inside Rajshahi)</span>
@@ -976,6 +1003,10 @@
             <div class="inv-total-row">
               <span>Subtotal</span>
               <span id="inv-subtotal">৳0</span>
+            </div>
+            <div class="inv-total-row inv-discount-row" id="inv-discount-row" hidden>
+              <span id="inv-discount-label">Discount</span>
+              <span id="inv-discount-amount">-৳0</span>
             </div>
             <div class="inv-total-row">
               <span id="inv-delivery-row-label">Delivery Fee</span>

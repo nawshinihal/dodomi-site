@@ -55,6 +55,10 @@ function formatProduct(row) {
     subcategory: row.subcategory,
     sizeLabel: row.size_label,
     price: row.price,
+    compareAtPrice:
+      row.compare_at_price !== null && row.compare_at_price !== undefined
+        ? Number(row.compare_at_price)
+        : null,
     stockQty: row.stock_qty,
     imageUrl: row.image_url,
     thumbnailUrl: row.thumbnail_url || row.image_url,

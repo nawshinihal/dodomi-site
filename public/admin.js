@@ -10,6 +10,8 @@
   var cachedOrders = [];
   var cachedVerifications = [];
   var cachedProducts = [];
+  var cachedInquiries = [];
+  var cachedPromos = [];
 
   var CATALOG_TAXONOMY = [
     {
@@ -76,6 +78,7 @@
   var npSubcategory = document.getElementById("np-subcategory");
   var npSubcategoryHint = document.getElementById("np-subcategory-hint");
   var npPrice = document.getElementById("np-price");
+  var npComparePrice = document.getElementById("np-compare-price");
   var npStock = document.getElementById("np-stock");
   var npSummary = document.getElementById("np-summary");
   var npImageFile = document.getElementById("np-image-file");
@@ -148,6 +151,7 @@
     if (npCategory) npCategory.value = CATALOG_TAXONOMY[0].name;
     populateSubcategoryDropdown(CATALOG_TAXONOMY[0].name);
     if (npPrice) npPrice.value = "250";
+    if (npComparePrice) npComparePrice.value = "";
     if (npStock) npStock.value = "50";
     if (npImageUrl) npImageUrl.value = "";
     if (npThumbUrl) npThumbUrl.value = "";
@@ -172,6 +176,12 @@
     if (npCategory) npCategory.value = catObj.name;
     populateSubcategoryDropdown(catObj.name, product.subcategory);
     if (npPrice) npPrice.value = String(product.price);
+    if (npComparePrice) {
+      npComparePrice.value =
+        product.compareAtPrice !== null && product.compareAtPrice !== undefined
+          ? String(product.compareAtPrice)
+          : "";
+    }
     if (npStock) npStock.value = String(product.stockQty);
     if (npSummary) npSummary.value = product.summary || "";
     if (npImageUrl) npImageUrl.value = "";
@@ -192,6 +202,9 @@
   var filterOrderStatus = document.getElementById("filter-order-status");
   var filterPaymentStatus = document.getElementById("filter-payment-status");
   var filterVerifStatus = document.getElementById("filter-verif-status");
+  var filterInquiryType = document.getElementById("filter-inquiry-type");
+  var filterInquiryStatus = document.getElementById("filter-inquiry-status");
+  var inquiriesListEl = document.getElementById("admin-inquiries-list");
 
   var paymentSettingsForm = document.getElementById("admin-payment-settings-form");
   var psBkashNumber = document.getElementById("ps-bkash-number");
@@ -199,6 +212,15 @@
   var psBkashState = document.getElementById("ps-bkash-state");
   var psSaveBtn = document.getElementById("ps-save-btn");
   var psClearBtn = document.getElementById("ps-clear-btn");
+
+  var promoForm = document.getElementById("admin-promo-form");
+  var promoCodeInput = document.getElementById("promo-code-input");
+  var promoTypeSelect = document.getElementById("promo-type-select");
+  var promoValueInput = document.getElementById("promo-value-input");
+  var promoMinInput = document.getElementById("promo-min-input");
+  var promoCreateBtn = document.getElementById("promo-create-btn");
+  var promoCountBadge = document.getElementById("promo-count-badge");
+  var promosTbody = document.getElementById("admin-promos-tbody");
 
   var invoiceBackdrop = document.getElementById("admin-invoice-backdrop");
   var invoiceCloseBtn = document.getElementById("admin-invoice-close");
@@ -271,6 +293,7 @@
     orders: document.getElementById("panel-orders"),
     verifications: document.getElementById("panel-verifications"),
     products: document.getElementById("panel-products"),
+    inquiries: document.getElementById("panel-inquiries"),
     settings: document.getElementById("panel-settings")
   };
 
@@ -302,21 +325,35 @@
     if (oStatus) orderParams.set("status", oStatus);
     if (pStatus) orderParams.set("paymentStatus", pStatus);
 
+    var inqParams = new URLSearchParams();
+    if (filterInquiryType && filterInquiryType.value) {
+      inqParams.set("type", filterInquiryType.value);
+    }
+    if (filterInquiryStatus && filterInquiryStatus.value) {
+      inqParams.set("status", filterInquiryStatus.value);
+    }
+
     return Promise.all([
       apiFetch("/api/admin/orders?" + orderParams.toString()),
       apiFetch("/api/admin/payment-verifications?status=" + encodeURIComponent(vStatus)),
       apiFetch("/api/admin/products"),
-      apiFetch("/api/admin/settings/payment")
+      apiFetch("/api/admin/settings/payment"),
+      apiFetch("/api/admin/inquiries?" + inqParams.toString()),
+      apiFetch("/api/admin/promos")
     ]).then(function (results) {
       cachedOrders = results[0].orders || [];
       cachedVerifications = results[1].verifications || [];
       cachedProducts = results[2].products || [];
+      cachedInquiries = results[4].inquiries || [];
+      cachedPromos = results[5].promos || [];
 
       updateStats();
       renderOrders();
       renderVerifications();
       renderProducts();
       renderPaymentSettings(results[3]);
+      renderInquiries();
+      renderPromos();
     });
   }
 
@@ -526,6 +563,17 @@
         "Subtotal: " + formatBDT(order.subtotal) + " + Delivery: " + formatBDT(order.deliveryFee);
       col3.appendChild(tSub);
 
+      if (order.discountAmount > 0) {
+        var tDisc = document.createElement("p");
+        tDisc.className = "admin-text";
+        tDisc.textContent =
+          "Discount" +
+          (order.promoCode ? " (" + order.promoCode + ")" : "") +
+          ": -" +
+          formatBDT(order.discountAmount);
+        col3.appendChild(tDisc);
+      }
+
       var tTotal = document.createElement("p");
       tTotal.className = "admin-text";
       var tStrong = document.createElement("strong");
@@ -615,10 +663,41 @@
         openAdminInvoice(order);
       });
 
+      var deleteOrderBtn = document.createElement("button");
+      deleteOrderBtn.type = "button";
+      deleteOrderBtn.className = "btn btn-danger-outline btn-sm";
+      deleteOrderBtn.textContent = "Delete";
+      deleteOrderBtn.addEventListener("click", function () {
+        var confirmed = window.confirm(
+          "Permanently delete order " +
+            order.orderNumber +
+            " (" +
+            order.customerName +
+            ")?\n\nThis removes the order and its line items from the database and cannot be undone."
+        );
+        if (!confirmed) return;
+
+        deleteOrderBtn.disabled = true;
+        deleteOrderBtn.textContent = "Deleting...";
+        apiFetch("/api/admin/orders/" + encodeURIComponent(order.orderNumber), {
+          method: "DELETE"
+        })
+          .then(function () {
+            showGlobalStatus("Deleted order " + order.orderNumber + ".", false);
+            return loadAllData();
+          })
+          .catch(function (err) {
+            showGlobalStatus(err.message, true);
+            deleteOrderBtn.disabled = false;
+            deleteOrderBtn.textContent = "Delete";
+          });
+      });
+
       controls.appendChild(orderSelect);
       controls.appendChild(paySelect);
       controls.appendChild(saveBtn);
       controls.appendChild(invBtn);
+      controls.appendChild(deleteOrderBtn);
       card.appendChild(controls);
 
       ordersListEl.appendChild(card);
@@ -810,6 +889,12 @@
       priceInput.className = "form-input admin-num-input";
       priceInput.value = String(p.price);
       tdPrice.appendChild(priceInput);
+      if (p.compareAtPrice && p.compareAtPrice > p.price) {
+        var cmpNote = document.createElement("span");
+        cmpNote.className = "admin-compare-note";
+        cmpNote.textContent = "Reg " + formatBDT(p.compareAtPrice);
+        tdPrice.appendChild(cmpNote);
+      }
 
       var tdStock = document.createElement("td");
       var stockInput = document.createElement("input");
@@ -1035,6 +1120,8 @@
       var subcategory = npSubcategory.value.trim();
       var summary = npSummary.value.trim();
       var price = Number.parseInt(npPrice.value, 10);
+      var rawCompareVal = npComparePrice ? npComparePrice.value.trim() : "";
+      var compareAtPrice = rawCompareVal === "" ? null : Number.parseInt(rawCompareVal, 10);
       var stockQty = Number.parseInt(npStock.value, 10);
 
       if (!sku || !name || !sizeLabel || !category || !subcategory || !summary) {
@@ -1049,6 +1136,7 @@
           category: category,
           subcategory: subcategory,
           price: price,
+          compareAtPrice: compareAtPrice,
           stockQty: stockQty,
           summary: summary
         };
@@ -1103,6 +1191,7 @@
           subcategory: subcategory,
           sizeLabel: sizeLabel,
           price: price,
+          compareAtPrice: compareAtPrice,
           stockQty: stockQty,
           summary: summary,
           imageUrl: npImageUrl.value,
@@ -1287,15 +1376,22 @@
 
     var totals = document.createElement("div");
     totals.className = "invoice-totals";
-    [
-      { l: "Subtotal", v: formatBDT(order.subtotal), grand: false },
-      {
-        l: "Delivery (" + (order.deliveryZoneLabel || order.deliveryZone) + ")",
-        v: formatBDT(order.deliveryFee),
+    var totalRows = [{ l: "Subtotal", v: formatBDT(order.subtotal), grand: false }];
+    if (order.discountAmount > 0) {
+      totalRows.push({
+        l: "Discount" + (order.promoCode ? " (" + order.promoCode + ")" : ""),
+        v: "-" + formatBDT(order.discountAmount),
         grand: false
-      },
-      { l: "Grand Total (BDT)", v: formatBDT(order.totalAmount), grand: true }
-    ].forEach(function (r) {
+      });
+    }
+    totalRows.push({
+      l: "Delivery (" + (order.deliveryZoneLabel || order.deliveryZone) + ")",
+      v: formatBDT(order.deliveryFee),
+      grand: false
+    });
+    totalRows.push({ l: "Grand Total (BDT)", v: formatBDT(order.totalAmount), grand: true });
+
+    totalRows.forEach(function (r) {
       var row = document.createElement("div");
       row.className = "inv-total-row" + (r.grand ? " inv-grand-total" : "");
       var s1 = document.createElement("span");
@@ -1411,7 +1507,305 @@
     });
   }
 
-  [filterOrderStatus, filterPaymentStatus, filterVerifStatus].forEach(function (el) {
+  /* ------------------------------------------------------------------------
+     Quotes & Inquiries Panel (Labs Software Quotes + General Help)
+     ------------------------------------------------------------------------ */
+  function renderInquiries() {
+    if (!inquiriesListEl) return;
+    inquiriesListEl.textContent = "";
+
+    if (cachedInquiries.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "admin-empty";
+      empty.textContent = "No Labs quotes or General Help submissions match the current filter.";
+      inquiriesListEl.appendChild(empty);
+      return;
+    }
+
+    cachedInquiries.forEach(function (inq) {
+      var card = document.createElement("article");
+      card.className = "admin-order-card";
+
+      var head = document.createElement("div");
+      head.className = "admin-order-head";
+
+      var left = document.createElement("div");
+      var typeTag = document.createElement("span");
+      typeTag.className = "admin-order-id";
+      typeTag.textContent =
+        (inq.inquiryType === "software_solution" ? "LABS QUOTE" : "GENERAL HELP") +
+        " · " +
+        inq.serviceCategory;
+      var dateSpan = document.createElement("span");
+      dateSpan.className = "admin-order-date";
+      dateSpan.textContent = formatDate(inq.createdAt);
+      left.appendChild(typeTag);
+      left.appendChild(dateSpan);
+
+      var statusBadge = document.createElement("span");
+      statusBadge.className = "inv-pill" + (inq.status === "new" ? " inv-pill-accent" : "");
+      statusBadge.textContent = formatLabel(inq.status);
+
+      head.appendChild(left);
+      head.appendChild(statusBadge);
+      card.appendChild(head);
+
+      var meta = document.createElement("div");
+      meta.className = "admin-inquiry-meta";
+      if (inq.businessName) {
+        var bSpan = document.createElement("span");
+        bSpan.textContent = "Business: " + inq.businessName;
+        meta.appendChild(bSpan);
+      }
+      if (inq.orderNumber) {
+        var oSpan = document.createElement("span");
+        oSpan.textContent = "Order #: " + inq.orderNumber;
+        meta.appendChild(oSpan);
+      }
+      var eWrap = document.createElement("span");
+      eWrap.textContent = "Email: ";
+      var eLink = document.createElement("a");
+      eLink.href = "mailto:" + inq.email;
+      eLink.textContent = inq.email;
+      eWrap.appendChild(eLink);
+      meta.appendChild(eWrap);
+
+      if (inq.phone) {
+        var pWrap = document.createElement("span");
+        pWrap.textContent = "Phone: ";
+        var pLink = document.createElement("a");
+        pLink.href = "tel:" + inq.phone;
+        pLink.textContent = inq.phone;
+        pWrap.appendChild(pLink);
+        meta.appendChild(pWrap);
+      }
+      card.appendChild(meta);
+
+      var msgBox = document.createElement("p");
+      msgBox.className = "admin-inquiry-msg";
+      msgBox.textContent = inq.message;
+      card.appendChild(msgBox);
+
+      var controls = document.createElement("div");
+      controls.className = "admin-order-controls";
+
+      var togglesWrap = document.createElement("div");
+      togglesWrap.className = "admin-status-toggles";
+      ["new", "contacted", "closed"].forEach(function (st) {
+        var stBtn = document.createElement("button");
+        stBtn.type = "button";
+        stBtn.className = "btn-status-pill" + (inq.status === st ? " is-active" : "");
+        stBtn.textContent = st === "new" ? "New" : st === "contacted" ? "Contacted" : "Closed";
+        stBtn.disabled = inq.status === st;
+        stBtn.addEventListener("click", function () {
+          stBtn.disabled = true;
+          apiFetch("/api/admin/inquiries/" + inq.id + "/status", {
+            method: "PATCH",
+            body: { status: st }
+          })
+            .then(function () {
+              showGlobalStatus("Marked submission #" + inq.id + " as " + st.toUpperCase() + ".", false);
+              return loadAllData();
+            })
+            .catch(function (err) {
+              showGlobalStatus(err.message, true);
+              stBtn.disabled = false;
+            });
+        });
+        togglesWrap.appendChild(stBtn);
+      });
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger-outline btn-sm";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", function () {
+        var confirmed = window.confirm(
+          "Delete this " +
+            (inq.inquiryType === "software_solution" ? "Labs quote request" : "General Help inquiry") +
+            " from " +
+            inq.email +
+            "?"
+        );
+        if (!confirmed) return;
+
+        delBtn.disabled = true;
+        delBtn.textContent = "Deleting...";
+        apiFetch("/api/admin/inquiries/" + inq.id, { method: "DELETE" })
+          .then(function () {
+            showGlobalStatus("Deleted submission #" + inq.id + ".", false);
+            return loadAllData();
+          })
+          .catch(function (err) {
+            showGlobalStatus(err.message, true);
+            delBtn.disabled = false;
+            delBtn.textContent = "Delete";
+          });
+      });
+
+      controls.appendChild(togglesWrap);
+      controls.appendChild(delBtn);
+      card.appendChild(controls);
+
+      inquiriesListEl.appendChild(card);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Promo / Sale Codes Manager (inside Payment & Promos tab)
+     ------------------------------------------------------------------------ */
+  function renderPromos() {
+    if (!promosTbody) return;
+    promosTbody.textContent = "";
+
+    if (promoCountBadge) {
+      var activeCount = cachedPromos.filter(function (p) {
+        return p.isActive;
+      }).length;
+      promoCountBadge.textContent =
+        activeCount + " ACTIVE / " + cachedPromos.length + " TOTAL";
+      promoCountBadge.classList.toggle("is-live", activeCount > 0);
+    }
+
+    if (cachedPromos.length === 0) {
+      var trEmpty = document.createElement("tr");
+      var tdEmpty = document.createElement("td");
+      tdEmpty.colSpan = 6;
+      tdEmpty.className = "admin-text";
+      tdEmpty.textContent = "No promo codes yet. Create a sale or discount code above.";
+      trEmpty.appendChild(tdEmpty);
+      promosTbody.appendChild(trEmpty);
+      return;
+    }
+
+    cachedPromos.forEach(function (promo) {
+      var tr = document.createElement("tr");
+
+      var tdCode = document.createElement("td");
+      var codeStrong = document.createElement("strong");
+      codeStrong.textContent = promo.code;
+      tdCode.appendChild(codeStrong);
+
+      var tdDisc = document.createElement("td");
+      tdDisc.textContent =
+        promo.discountType === "percent"
+          ? promo.discountValue + "% OFF"
+          : formatBDT(promo.discountValue) + " OFF";
+
+      var tdMin = document.createElement("td");
+      tdMin.textContent = promo.minSubtotal > 0 ? formatBDT(promo.minSubtotal) : "None";
+
+      var tdUses = document.createElement("td");
+      tdUses.textContent = String(promo.usageCount || 0);
+
+      var tdStatus = document.createElement("td");
+      tdStatus.textContent = promo.isActive ? "Active" : "Inactive";
+
+      var tdActions = document.createElement("td");
+      var rowActions = document.createElement("div");
+      rowActions.className = "admin-row-actions";
+
+      var toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "btn btn-outline btn-sm";
+      toggleBtn.textContent = promo.isActive ? "Deactivate" : "Activate";
+      toggleBtn.addEventListener("click", function () {
+        toggleBtn.disabled = true;
+        apiFetch("/api/admin/promos/" + promo.id, {
+          method: "PATCH",
+          body: { isActive: !promo.isActive }
+        })
+          .then(function () {
+            showGlobalStatus(
+              (promo.isActive ? "Deactivated " : "Activated ") + promo.code + ".",
+              false
+            );
+            return loadAllData();
+          })
+          .catch(function (err) {
+            showGlobalStatus(err.message, true);
+            toggleBtn.disabled = false;
+          });
+      });
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger-outline btn-sm";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", function () {
+        if (!window.confirm("Delete promo code " + promo.code + "?")) return;
+        delBtn.disabled = true;
+        apiFetch("/api/admin/promos/" + promo.id, { method: "DELETE" })
+          .then(function () {
+            showGlobalStatus("Deleted promo code " + promo.code + ".", false);
+            return loadAllData();
+          })
+          .catch(function (err) {
+            showGlobalStatus(err.message, true);
+            delBtn.disabled = false;
+          });
+      });
+
+      rowActions.appendChild(toggleBtn);
+      rowActions.appendChild(delBtn);
+      tdActions.appendChild(rowActions);
+
+      tr.appendChild(tdCode);
+      tr.appendChild(tdDisc);
+      tr.appendChild(tdMin);
+      tr.appendChild(tdUses);
+      tr.appendChild(tdStatus);
+      tr.appendChild(tdActions);
+      promosTbody.appendChild(tr);
+    });
+  }
+
+  if (promoForm) {
+    promoForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var code = promoCodeInput ? promoCodeInput.value.trim().toUpperCase() : "";
+      var discountType = promoTypeSelect ? promoTypeSelect.value : "percent";
+      var discountValue = promoValueInput ? Number.parseInt(promoValueInput.value, 10) : 0;
+      var minSubtotal = promoMinInput ? Number.parseInt(promoMinInput.value, 10) || 0 : 0;
+
+      if (!code || !Number.isInteger(discountValue) || discountValue <= 0) {
+        showGlobalStatus("Enter a valid promo code and positive discount value.", true);
+        return;
+      }
+
+      if (promoCreateBtn) promoCreateBtn.disabled = true;
+      apiFetch("/api/admin/promos", {
+        method: "POST",
+        body: {
+          code: code,
+          discountType: discountType,
+          discountValue: discountValue,
+          minSubtotal: minSubtotal,
+          isActive: true
+        }
+      })
+        .then(function (res) {
+          promoForm.reset();
+          if (promoMinInput) promoMinInput.value = "0";
+          showGlobalStatus("Created promo code " + res.promo.code + ".", false);
+          return loadAllData();
+        })
+        .catch(function (err) {
+          showGlobalStatus(err.message, true);
+        })
+        .finally(function () {
+          if (promoCreateBtn) promoCreateBtn.disabled = false;
+        });
+    });
+  }
+
+  [
+    filterOrderStatus,
+    filterPaymentStatus,
+    filterVerifStatus,
+    filterInquiryType,
+    filterInquiryStatus
+  ].forEach(function (el) {
     if (el) {
       el.addEventListener("change", function () {
         if (adminKey) loadAllData();

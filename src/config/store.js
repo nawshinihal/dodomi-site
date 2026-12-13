@@ -125,6 +125,7 @@ function buildPublicConfig(bkash) {
     bkashAccountType: bkash.accountType,
     bkashConfigured: Boolean(bkash.isConfigured),
     bkashEnabled: Boolean(bkash.isConfigured),
+    serverFormspreeConfigured: Boolean(String(process.env.FORMSPREE_ENDPOINT || "").trim()),
     catalogTaxonomy: CATALOG_TAXONOMY,
     contact: {
       email: "dodomi.ltd@gmail.com",

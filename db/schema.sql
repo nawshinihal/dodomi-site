@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS products (
   subcategory VARCHAR(64) NOT NULL DEFAULT 'Food & Treats',
   size_label VARCHAR(48) NOT NULL,
   price INTEGER NOT NULL CHECK (price >= 0),
+  compare_at_price INTEGER CHECK (compare_at_price IS NULL OR compare_at_price >= 0),
   stock_qty INTEGER NOT NULL DEFAULT 0 CHECK (stock_qty >= 0),
   image_url TEXT NOT NULL,
   thumbnail_url TEXT,
@@ -36,6 +37,7 @@ CREATE TABLE IF NOT EXISTS products (
 
 -- Safe idempotent migrations for existing databases
 ALTER TABLE products ADD COLUMN IF NOT EXISTS subcategory VARCHAR(64) NOT NULL DEFAULT 'Food & Treats';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS compare_at_price INTEGER;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS thumbnail_url TEXT;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS previous_image_url TEXT;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS previous_thumbnail_url TEXT;
@@ -58,8 +60,26 @@ CREATE TABLE IF NOT EXISTS orders (
   order_status VARCHAR(24) NOT NULL DEFAULT 'pending'
     CHECK (order_status IN ('pending', 'confirmed', 'packing', 'shipped', 'delivered', 'cancelled')),
   subtotal INTEGER NOT NULL CHECK (subtotal >= 0),
+  promo_code VARCHAR(32),
+  discount_amount INTEGER NOT NULL DEFAULT 0 CHECK (discount_amount >= 0),
   delivery_fee INTEGER NOT NULL CHECK (delivery_fee >= 0),
   total_amount INTEGER NOT NULL CHECK (total_amount >= 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_code VARCHAR(32);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_amount INTEGER NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS promo_codes (
+  id SERIAL PRIMARY KEY,
+  code VARCHAR(32) UNIQUE NOT NULL,
+  discount_type VARCHAR(16) NOT NULL
+    CHECK (discount_type IN ('percent', 'fixed')),
+  discount_value INTEGER NOT NULL CHECK (discount_value > 0),
+  min_subtotal INTEGER NOT NULL DEFAULT 0 CHECK (min_subtotal >= 0),
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  usage_count INTEGER NOT NULL DEFAULT 0 CHECK (usage_count >= 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -128,7 +148,7 @@ CREATE TABLE IF NOT EXISTS inquiries (
   order_number VARCHAR(32),
   message TEXT NOT NULL,
   status VARCHAR(24) NOT NULL DEFAULT 'new'
-    CHECK (status IN ('new', 'reviewed', 'resolved')),
+    CHECK (status IN ('new', 'contacted', 'closed')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

@@ -17,6 +17,14 @@ async function initDatabase() {
     await client.query(schemaSql);
     await client.query(seedSql);
 
+    // Safely migrate legacy inquiries status constraint ('reviewed' -> 'contacted', 'resolved' -> 'closed')
+    await client.query(`ALTER TABLE inquiries DROP CONSTRAINT IF EXISTS inquiries_status_check`);
+    await client.query(`UPDATE inquiries SET status = 'contacted' WHERE status = 'reviewed'`);
+    await client.query(`UPDATE inquiries SET status = 'closed' WHERE status = 'resolved'`);
+    await client.query(
+      `ALTER TABLE inquiries ADD CONSTRAINT inquiries_status_check CHECK (status IN ('new', 'contacted', 'closed'))`
+    );
+
     // Ensure every product row conforms to the canonical 2-level taxonomy
     const existingRes = await client.query(
       `SELECT id, sku, slug, group_key, name, category, subcategory, summary FROM products`
