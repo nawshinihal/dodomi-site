@@ -35,6 +35,7 @@
     var emailInput = document.getElementById(cfg.emailInputId);
     var emailError = document.getElementById(cfg.emailErrorId);
     var phoneInput = document.getElementById(cfg.phoneInputId);
+    var phoneError = cfg.phoneErrorId ? document.getElementById(cfg.phoneErrorId) : null;
     var messageInput = document.getElementById(cfg.messageInputId);
     var submitBtn = document.getElementById(cfg.submitBtnId);
     var submitLabel = submitBtn ? submitBtn.querySelector("span") : null;
@@ -79,6 +80,33 @@
       return true;
     }
 
+    function validatePhone() {
+      if (!cfg.requirePhone || !phoneInput) return true;
+      var raw = phoneInput.value.trim();
+      var normalized = normalizeBDPhone(raw);
+
+      if (!raw) {
+        phoneInput.classList.add("is-invalid");
+        phoneInput.setAttribute("aria-invalid", "true");
+        if (phoneError) phoneError.textContent = "Please enter your Phone / WhatsApp number.";
+        return false;
+      }
+
+      if (normalized.length < 10 || normalized.length > 15) {
+        phoneInput.classList.add("is-invalid");
+        phoneInput.setAttribute("aria-invalid", "true");
+        if (phoneError) {
+          phoneError.textContent = "Please enter a valid 11-digit Phone / WhatsApp number.";
+        }
+        return false;
+      }
+
+      phoneInput.classList.remove("is-invalid");
+      phoneInput.setAttribute("aria-invalid", "false");
+      if (phoneError) phoneError.textContent = "";
+      return true;
+    }
+
     if (emailInput) {
       emailInput.addEventListener("blur", function () {
         if (emailInput.value.trim().length > 0) validateEmail();
@@ -89,10 +117,24 @@
       });
     }
 
+    if (phoneInput && cfg.requirePhone) {
+      phoneInput.addEventListener("blur", function () {
+        if (phoneInput.value.trim().length > 0) validatePhone();
+      });
+      phoneInput.addEventListener("input", function () {
+        if (phoneInput.classList.contains("is-invalid")) validatePhone();
+        clearStatus();
+      });
+    }
+
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (!validateEmail()) {
         emailInput.focus();
+        return;
+      }
+      if (!validatePhone()) {
+        if (phoneInput) phoneInput.focus();
         return;
       }
 
@@ -187,6 +229,11 @@
             emailInput.classList.remove("is-invalid");
             emailInput.setAttribute("aria-invalid", "false");
             emailError.textContent = "";
+            if (phoneInput) {
+              phoneInput.classList.remove("is-invalid");
+              phoneInput.setAttribute("aria-invalid", "false");
+            }
+            if (phoneError) phoneError.textContent = "";
 
             if (statusEl) {
               statusEl.className = "form-status is-success";

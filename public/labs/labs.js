@@ -31,6 +31,8 @@
       emailInputId: "sw-email-input",
       emailErrorId: "sw-email-error",
       phoneInputId: "sw-phone-input",
+      phoneErrorId: "sw-phone-error",
+      requirePhone: true,
       messageInputId: "sw-message-input",
       submitBtnId: "sw-submit-btn",
       statusElId: "sw-form-status",

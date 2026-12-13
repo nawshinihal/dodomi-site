@@ -56,13 +56,25 @@ app.use("/api", (req, res) => {
   res.status(404).json({ error: "API endpoint not found." });
 });
 
-// Dedicated division page routes (keeps /, /labs, /shop, and /admin clean)
+// Dedicated division & policy page routes
 app.get(["/labs", "/labs/"], (req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "labs", "index.html"));
 });
 
 app.get(["/shop", "/shop/"], (req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "shop", "index.html"));
+});
+
+app.get(["/returns", "/returns/"], (req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, "policies", "returns.html"));
+});
+
+app.get(["/privacy", "/privacy/"], (req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, "policies", "privacy.html"));
+});
+
+app.get(["/terms", "/terms/"], (req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, "policies", "terms.html"));
 });
 
 // Clean /admin shortcut to admin dashboard

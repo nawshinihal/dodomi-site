@@ -54,6 +54,13 @@ router.post("/", inquiryLimiter, async (req, res, next) => {
       throw new AppError(400, "Please enter a valid email address.");
     }
 
+    if (inquiryType === "software_solution" && (!phone || phone.length < 10 || phone.length > 15)) {
+      throw new AppError(
+        400,
+        "Please enter a valid Phone / WhatsApp number for your quote request."
+      );
+    }
+
     if (message.length < 4) {
       throw new AppError(
         400,
