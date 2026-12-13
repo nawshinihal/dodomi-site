@@ -1,27 +1,27 @@
 /* ==========================================================================
-   DODOMI VENTURES LIMITED (DVL) — 5-Color Botanical Forest & Sage Theme
+   DODOMI VENTURES LIMITED (DVL) — Old Burgundy & Soft Orange Bloom Theme
    ========================================================================== */
 
 :root {
-  /* 5 Core Palette Tokens */
-  --color-text: #ECF2EC;        /* 1. Text: Soft Sage-White */
-  --color-bg: #131B14;          /* 2. Background: Deep Forest-Charcoal */
-  --color-primary: #B4CFAF;     /* 3. Primary: Soft Pastel Sage */
-  --color-secondary: #3C6850;   /* 4. Secondary: Deep Botanical Green */
-  --color-accent: #6CA590;      /* 5. Accent: Muted Seafoam-Sage */
+  /* Core Palette Tokens */
+  --color-text: #FAF5F2;          /* 1. Text: Warm Ivory-Cream */
+  --color-bg: #1B1415;            /* 2. Background: Deep Smoked Burgundy */
+  --color-primary: #FFDFD1;       /* 3. Primary: Soft Orange Bloom */
+  --color-secondary: #403030;     /* 4. Secondary: Old Burgundy */
+  --color-accent: #E8B8A4;        /* 5. Accent: Muted Terracotta Bloom */
 
   /* Supporting Surfaces & Subtle Hairlines */
   --bg-base: var(--color-bg);
-  --bg-surface: #19241B;
-  --bg-elevated: #202E23;
-  --bg-stage: #151F17;
-  --border-subtle: #28362A;
-  --border-hover: #3C6850;
+  --bg-surface: #251B1C;
+  --bg-elevated: #2F2324;
+  --bg-stage: #1F1617;
+  --border-subtle: #352728;
+  --border-hover: #523D3D;
   --text-primary: var(--color-text);
-  --text-secondary: #A9B8AA;
-  --text-muted: #768878;
-  --color-primary-hover: #A2C09C;
-  --color-secondary-hover: #47795E;
+  --text-secondary: #C4B5B1;
+  --text-muted: #8E7D79;
+  --color-primary-hover: #F5CBB8;
+  --color-secondary-hover: #523D3D;
 
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
@@ -101,7 +101,7 @@ textarea {
   z-index: 1000;
   padding: 10px 16px;
   background: var(--color-primary);
-  color: #131B14;
+  color: #1B1415;
   font-size: 0.875rem;
   font-weight: 600;
   border-radius: var(--radius);
@@ -227,8 +227,8 @@ textarea {
   align-items: center;
   gap: 10px;
   padding: 8px 14px;
-  background: rgba(60, 104, 80, 0.28);
-  border: 1px solid var(--color-secondary);
+  background: rgba(64, 48, 48, 0.55);
+  border: 1px solid var(--border-hover);
   border-radius: var(--radius);
   font-size: 0.86rem;
   font-weight: 500;
@@ -251,7 +251,7 @@ textarea {
   padding: 0 6px;
   border-radius: 4px;
   background: var(--color-accent);
-  color: #131B14;
+  color: #1B1415;
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 700;
@@ -312,14 +312,14 @@ textarea {
 .btn-primary {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
-  color: #131B14;
+  color: #1B1415;
   font-weight: 600;
 }
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--color-primary-hover);
   border-color: var(--color-primary-hover);
-  color: #131B14;
+  color: #1B1415;
 }
 
 .btn-secondary {
@@ -448,7 +448,7 @@ textarea {
   gap: 14px;
 }
 
-/* Hero Official Emblem — unboxed, seamless on deep charcoal-slate */
+/* Hero Official Emblem — unboxed, seamless on deep smoked burgundy */
 .hero-emblem {
   display: flex;
   align-items: center;
@@ -575,81 +575,8 @@ textarea {
 }
 
 /* ==========================================================================
-   Dodomi LABS Showcase
+   Dodomi LABS — Unified Software Solutions Quote Section
    ========================================================================== */
-.labs-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.lab-card {
-  display: flex;
-  flex-direction: column;
-  padding: 0 30px 30px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius);
-  overflow: hidden;
-  transition: border-color var(--transition);
-}
-
-.lab-card:hover {
-  border-color: var(--color-secondary);
-}
-
-.lab-card-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 -30px 24px;
-  padding: 14px 30px;
-  background: rgba(60, 104, 80, 0.24);
-  border-bottom: 1px solid var(--color-secondary);
-}
-
-.lab-category {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-text);
-}
-
-.lab-status-text {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-}
-
-.card-title {
-  margin: 0 0 14px;
-  font-size: 1.24rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--text-primary);
-}
-
-.card-body {
-  margin: 0 0 32px;
-  font-size: 0.94rem;
-  line-height: 1.7;
-  color: var(--text-secondary);
-  flex-grow: 1;
-}
-
-.lab-specs {
-  margin: 0;
-  padding-top: 18px;
-  border-top: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .spec-row {
   display: flex;
   justify-content: space-between;
@@ -671,23 +598,14 @@ textarea {
   text-align: right;
 }
 
-.lab-card-action {
-  margin-top: 22px;
-}
-
-/* Dedicated Software Solutions: Request a Quote Section (inside Dodomi LABS) */
 .labs-quote-section {
-  margin-top: 36px;
+  margin-top: 0;
   background: var(--bg-surface);
-  border: 1px solid var(--color-secondary);
+  border: 1px solid var(--border-hover);
   border-radius: var(--radius);
   overflow: hidden;
   scroll-margin-top: calc(var(--header-height) + 20px);
   transition: border-color var(--transition);
-}
-
-.labs-quote-section.is-highlighted {
-  border-color: var(--color-primary);
 }
 
 .labs-quote-header,
@@ -698,8 +616,8 @@ textarea {
   flex-wrap: wrap;
   gap: 12px;
   padding: 14px 28px;
-  background: rgba(60, 104, 80, 0.28);
-  border-bottom: 1px solid var(--color-secondary);
+  background: var(--color-secondary);
+  border-bottom: 1px solid var(--border-hover);
 }
 
 .labs-quote-badge {
@@ -826,8 +744,8 @@ textarea {
   gap: 12px;
   margin: -20px -24px 4px;
   padding: 12px 24px;
-  background: rgba(60, 104, 80, 0.22);
-  border-bottom: 1px solid var(--color-secondary);
+  background: var(--color-secondary);
+  border-bottom: 1px solid var(--border-hover);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.12em;
@@ -1226,8 +1144,8 @@ textarea {
 
 .form-status.is-success {
   padding: 13px 16px;
-  border: 1px solid var(--color-secondary);
-  background: rgba(60, 104, 80, 0.16);
+  border: 1px solid var(--border-hover);
+  background: rgba(64, 48, 48, 0.45);
   color: var(--text-primary);
   border-radius: var(--radius);
 }
@@ -1235,7 +1153,7 @@ textarea {
 .form-status.is-error {
   padding: 13px 16px;
   border: 1px solid var(--color-accent);
-  background: rgba(108, 165, 144, 0.1);
+  background: rgba(232, 184, 164, 0.1);
   color: var(--text-primary);
   border-radius: var(--radius);
 }
@@ -1309,7 +1227,7 @@ textarea {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(11, 16, 12, 0.74);
+  background: rgba(18, 12, 13, 0.76);
   display: flex;
   justify-content: flex-end;
   opacity: 0;
@@ -1825,8 +1743,8 @@ textarea {
 }
 
 .payment-option.is-selected {
-  border-color: var(--color-secondary);
-  background: rgba(60, 104, 80, 0.18);
+  border-color: var(--color-accent);
+  background: rgba(64, 48, 48, 0.48);
 }
 
 .payment-option-copy {
@@ -1933,7 +1851,7 @@ textarea {
   position: fixed;
   inset: 0;
   z-index: 220;
-  background: rgba(11, 16, 12, 0.78);
+  background: rgba(18, 12, 13, 0.8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2250,7 +2168,7 @@ textarea {
   background: var(--color-primary);
   border: none;
   border-radius: var(--radius);
-  color: #131B14;
+  color: #1B1415;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -2278,10 +2196,6 @@ textarea {
   .hero-emblem-img {
     width: 230px;
     height: 230px;
-  }
-
-  .labs-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .section-header-grid,
@@ -2364,7 +2278,6 @@ textarea {
   }
 
   .hero-index,
-  .labs-grid,
   .goods-grid,
   .contact-meta,
   .product-actions-dual,

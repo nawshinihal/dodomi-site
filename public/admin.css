@@ -113,7 +113,7 @@
 
 .admin-tab:hover {
   color: var(--color-text);
-  background: rgba(60, 104, 80, 0.2);
+  background: rgba(64, 48, 48, 0.45);
 }
 
 .admin-tab.is-active {
@@ -395,7 +395,7 @@
 .btn-danger-outline:hover:not(:disabled) {
   border-color: var(--color-accent);
   color: var(--text-primary);
-  background: rgba(60, 104, 80, 0.22);
+  background: rgba(64, 48, 48, 0.5);
 }
 
 .admin-empty {

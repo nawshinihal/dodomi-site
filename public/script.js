@@ -1647,29 +1647,6 @@
   var FORMSPREE_ENDPOINT = "https://formspree.io/f/xvkrkndl";
   var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-  var labsQuoteSection = document.getElementById("labs-quote");
-  var swServiceSelect = document.getElementById("sw-service-select");
-  var swBusinessInput = document.getElementById("sw-business-input");
-
-  document.querySelectorAll("[data-quote-service]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var serviceName = btn.getAttribute("data-quote-service");
-      if (swServiceSelect && serviceName) {
-        swServiceSelect.value = serviceName;
-      }
-      if (labsQuoteSection) {
-        labsQuoteSection.scrollIntoView({ behavior: "smooth", block: "start" });
-        labsQuoteSection.classList.add("is-highlighted");
-        window.setTimeout(function () {
-          labsQuoteSection.classList.remove("is-highlighted");
-        }, 1200);
-      }
-      window.setTimeout(function () {
-        if (swBusinessInput) swBusinessInput.focus();
-      }, 360);
-    });
-  });
-
   function wireStandaloneInquiryForm(cfg) {
     var form = document.getElementById(cfg.formId);
     if (!form) return;
