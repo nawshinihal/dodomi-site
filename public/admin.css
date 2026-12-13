@@ -78,7 +78,7 @@
   font-size: 0.66rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--color-accent);
 }
 
 .admin-stat-val {
@@ -97,27 +97,29 @@
 }
 
 .admin-tab {
-  padding: 12px 4px;
-  margin-right: 12px;
+  padding: 10px 16px;
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   border-bottom: 2px solid transparent;
+  border-radius: var(--radius) var(--radius) 0 0;
   font-family: var(--font-mono);
   font-size: 0.74rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: color var(--transition), border-color var(--transition);
+  transition: color var(--transition), background-color var(--transition), border-color var(--transition);
 }
 
 .admin-tab:hover {
-  color: var(--text-primary);
+  color: var(--color-text);
+  background: rgba(60, 104, 80, 0.2);
 }
 
 .admin-tab.is-active {
-  color: var(--text-primary);
-  border-bottom-color: var(--color-secondary);
+  color: var(--color-text);
+  background: var(--color-secondary);
+  border-bottom-color: var(--color-primary);
 }
 
 .admin-filters {
@@ -186,7 +188,7 @@
   font-size: 0.66rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--color-accent);
   margin-bottom: 6px;
 }
 

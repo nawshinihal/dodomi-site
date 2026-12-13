@@ -594,7 +594,7 @@
 
       var detailsBtn = document.createElement("button");
       detailsBtn.type = "button";
-      detailsBtn.className = "btn btn-outline";
+      detailsBtn.className = "btn btn-secondary";
       detailsBtn.textContent = "View Details";
       detailsBtn.addEventListener("click", function () {
         openProductDrawer(group.groupKey, detailsBtn);
