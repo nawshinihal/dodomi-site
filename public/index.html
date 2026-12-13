@@ -169,6 +169,17 @@
                 <dd>Mobile-First · Fast Load</dd>
               </div>
             </dl>
+
+            <div class="lab-card-action">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm btn-full"
+                data-quote-service="Custom Business Website"
+              >
+                <span>Request a Quote</span>
+                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
           </article>
 
           <!-- Service Card 2: Retail & Restaurant POS Software -->
@@ -194,6 +205,17 @@
                 <dd>Daily Sales &amp; Stock Logs</dd>
               </div>
             </dl>
+
+            <div class="lab-card-action">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm btn-full"
+                data-quote-service="Retail &amp; Restaurant POS Software"
+              >
+                <span>Request a Quote</span>
+                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
           </article>
 
           <!-- Service Card 3: Custom Web & Management Tools -->
@@ -219,20 +241,149 @@
                 <dd>Built to Your Workflow</dd>
               </div>
             </dl>
+
+            <div class="lab-card-action">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm btn-full"
+                data-quote-service="Custom Web &amp; Management Tool"
+              >
+                <span>Request a Quote</span>
+                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
           </article>
         </div>
 
-        <div class="labs-cta-bar">
-          <div class="labs-cta-copy">
-            <h3 class="labs-cta-title">Need a website, POS system, or custom tool?</h3>
-            <p class="labs-cta-text">
-              Share your business goals and we&rsquo;ll scope a clear, practical build plan.
-            </p>
+        <!-- Dedicated Software Solutions: Request a Quote Section (Labs Division) -->
+        <div class="labs-quote-section" id="labs-quote" aria-labelledby="labs-quote-heading">
+          <div class="labs-quote-header">
+            <span class="labs-quote-badge">DODOMI LABS &middot; SOFTWARE SOLUTIONS</span>
+            <span class="labs-quote-tag">PROJECT QUOTE &amp; SCOPE</span>
           </div>
-          <button type="button" class="btn btn-primary" id="labs-quote-btn">
-            <span>Request a Quote</span>
-            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-          </button>
+
+          <div class="labs-quote-grid">
+            <div class="labs-quote-intro">
+              <h3 class="labs-quote-title" id="labs-quote-heading">
+                Request a quote for your software project.
+              </h3>
+              <p class="labs-quote-lead">
+                Tell us about your business website, retail or cafe POS setup, or custom internal
+                management tool. We&rsquo;ll review your requirements and respond with a practical
+                scope, timeline, and estimate.
+              </p>
+
+              <dl class="labs-quote-points">
+                <div class="spec-row">
+                  <dt>Scope</dt>
+                  <dd>Websites, POS &amp; Custom Tools</dd>
+                </div>
+                <div class="spec-row">
+                  <dt>Response</dt>
+                  <dd>Direct Engineering Consultation</dd>
+                </div>
+                <div class="spec-row">
+                  <dt>Direct Line</dt>
+                  <dd><a href="tel:+8801585933836">+8801585933836</a></dd>
+                </div>
+              </dl>
+            </div>
+
+            <form
+              class="contact-form labs-quote-form"
+              id="software-quote-form"
+              action="https://formspree.io/f/xvkrkndl"
+              method="POST"
+              novalidate
+            >
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="sw-service-select">
+                    Software Service <span class="required-mark" aria-hidden="true">*</span>
+                  </label>
+                  <select
+                    class="form-input form-select"
+                    id="sw-service-select"
+                    name="software_service"
+                  >
+                    <option value="Custom Business Website">Custom Business Website</option>
+                    <option value="Retail &amp; Restaurant POS Software">Retail &amp; Restaurant POS Software</option>
+                    <option value="Custom Web &amp; Management Tool">Custom Web &amp; Management Tool</option>
+                    <option value="Full Business Digital Suite">Full Business Digital Suite</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="sw-business-input">
+                    Business / Brand Name <span class="optional-tag">(Optional)</span>
+                  </label>
+                  <input
+                    class="form-input"
+                    type="text"
+                    id="sw-business-input"
+                    name="business_name"
+                    placeholder="e.g. Padma Roasters"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="sw-email-input">
+                    Email Address <span class="required-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    class="form-input"
+                    type="email"
+                    id="sw-email-input"
+                    name="email"
+                    placeholder="you@business.com"
+                    autocomplete="email"
+                    required
+                    aria-describedby="sw-email-error"
+                  />
+                  <p class="field-error" id="sw-email-error" role="alert" aria-live="polite"></p>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="sw-phone-input">
+                    Phone / WhatsApp <span class="optional-tag">(Optional)</span>
+                  </label>
+                  <input
+                    class="form-input"
+                    type="tel"
+                    id="sw-phone-input"
+                    name="phone"
+                    placeholder="01XXXXXXXXX"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="sw-message-input">
+                  Project Scope &amp; Timeline <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <textarea
+                  class="form-input form-textarea"
+                  id="sw-message-input"
+                  name="message"
+                  rows="3"
+                  required
+                  placeholder="Describe the features you need (e.g. storefront, POS billing &amp; printing, inventory dashboard) and your target launch timeline."
+                ></textarea>
+              </div>
+
+              <div class="form-footer">
+                <button type="submit" class="btn btn-primary" id="sw-submit-btn">
+                  <span>Request a Quote</span>
+                  <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                </button>
+                <span class="form-note">Software Solutions inquiry · Direct reply from DVL Labs</span>
+              </div>
+
+              <div class="form-status" id="sw-form-status" role="status" aria-live="polite"></div>
+            </form>
+          </div>
         </div>
       </div>
     </section>
@@ -268,35 +419,23 @@
       </div>
     </section>
 
-    <!-- Contact & Support Section (Two Separate Inquiry Modes) -->
+    <!-- Standalone General Help & Support Section (Goods, Orders & Account Support) -->
     <section class="section section-bordered" id="contact" aria-labelledby="contact-heading">
       <div class="container">
         <div class="contact-layout">
           <div class="contact-intro">
-            <p class="section-kicker">03 &middot; INQUIRIES &amp; SUPPORT</p>
+            <p class="section-kicker">03 &middot; GENERAL HELP &amp; SUPPORT</p>
             <h2 class="section-title" id="contact-heading">
-              Project quotes or everyday support—routed cleanly.
+              Questions about an order, delivery, or product?
             </h2>
             <p class="section-subtitle">
-              Use <strong>Software Solutions</strong> for custom websites, POS systems, and
-              tailored tools, or switch to <strong>General Help</strong> for orders, shipping,
-              product questions, and account support.
+              Our support team helps with Rajshahi and nationwide deliveries, bKash payment
+              confirmations, product questions, wholesale orders, and account assistance.
             </p>
 
-            <div class="contact-quick-switch">
-              <button
-                type="button"
-                class="btn btn-primary btn-sm"
-                data-open-inquiry="software_solution"
-              >
-                Software Solutions Quote
-              </button>
-              <button
-                type="button"
-                class="btn btn-secondary btn-sm"
-                data-open-inquiry="general_help"
-              >
-                General Help &amp; Support
+            <div class="contact-help-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="contact-track-btn">
+                Track Existing Order
               </button>
             </div>
 
@@ -312,93 +451,27 @@
             </div>
           </div>
 
-          <div class="contact-form-card" id="contact-form-card">
-            <div
-              class="inquiry-mode-tabs"
-              role="tablist"
-              aria-label="Choose inquiry type"
-            >
-              <button
-                type="button"
-                class="inquiry-mode-tab is-active"
-                id="tab-software-solution"
-                role="tab"
-                aria-selected="true"
-                data-inquiry-mode="software_solution"
-              >
-                <span class="mode-tab-tag">DODOMI LABS</span>
-                <strong class="mode-tab-title">Software Solutions</strong>
-                <span class="mode-tab-sub">Websites, POS &amp; custom tools</span>
-              </button>
-              <button
-                type="button"
-                class="inquiry-mode-tab"
-                id="tab-general-help"
-                role="tab"
-                aria-selected="false"
-                data-inquiry-mode="general_help"
-              >
-                <span class="mode-tab-tag">SUPPORT &amp; GOODS</span>
-                <strong class="mode-tab-title">General Help</strong>
-                <span class="mode-tab-sub">Orders, shipping &amp; account help</span>
-              </button>
+          <div class="support-form-panel">
+            <div class="support-panel-header">
+              <span class="labs-quote-badge">DODOMI GOODS &middot; SUPPORT</span>
+              <span class="labs-quote-tag">ORDERS, SHIPPING &amp; ACCOUNT HELP</span>
             </div>
 
             <form
               class="contact-form"
-              id="contact-form"
+              id="general-help-form"
               action="https://formspree.io/f/xvkrkndl"
               method="POST"
               novalidate
             >
-              <input
-                type="hidden"
-                id="inquiry-type-input"
-                name="inquiry_type"
-                value="software_solution"
-              />
-
-              <!-- Software Solutions Specific Fields -->
-              <div id="software-fields">
+              <div class="form-row-2">
                 <div class="form-group">
-                  <label class="form-label" for="software-service-select">
-                    Software Service <span class="required-mark" aria-hidden="true">*</span>
-                  </label>
-                  <select
-                    class="form-input form-select"
-                    id="software-service-select"
-                    name="software_service"
-                  >
-                    <option value="Custom Business Website">Custom Business Website</option>
-                    <option value="Retail &amp; Restaurant POS Software">Retail &amp; Restaurant POS Software</option>
-                    <option value="Custom Web &amp; Management Tool">Custom Web &amp; Management Tool</option>
-                    <option value="Full Business Digital Suite">Full Business Digital Suite</option>
-                  </select>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label" for="business-name-input">
-                    Business / Brand Name <span class="optional-tag">(Optional)</span>
-                  </label>
-                  <input
-                    class="form-input"
-                    type="text"
-                    id="business-name-input"
-                    name="business_name"
-                    placeholder="e.g. Rajshahi Coffee Co."
-                  />
-                </div>
-              </div>
-
-              <!-- General Help Specific Fields -->
-              <div id="help-fields" hidden>
-                <div class="form-group">
-                  <label class="form-label" for="help-topic-select">
+                  <label class="form-label" for="gh-topic-select">
                     Help Topic <span class="required-mark" aria-hidden="true">*</span>
                   </label>
                   <select
                     class="form-input form-select"
-                    id="help-topic-select"
+                    id="gh-topic-select"
                     name="help_topic"
                   >
                     <option value="Order &amp; Shipping Help">Order &amp; Shipping Help</option>
@@ -410,46 +483,45 @@
                 </div>
 
                 <div class="form-group">
-                  <label class="form-label" for="help-order-input">
+                  <label class="form-label" for="gh-order-input">
                     Order Number <span class="optional-tag">(Optional)</span>
                   </label>
                   <input
                     class="form-input"
                     type="text"
-                    id="help-order-input"
+                    id="gh-order-input"
                     name="order_number"
                     placeholder="e.g. DVL-20261213-A1B2"
                   />
                 </div>
               </div>
 
-              <!-- Shared Contact Details -->
               <div class="form-row-2">
                 <div class="form-group">
-                  <label class="form-label" for="email-input">
+                  <label class="form-label" for="gh-email-input">
                     Email Address <span class="required-mark" aria-hidden="true">*</span>
                   </label>
                   <input
                     class="form-input"
                     type="email"
-                    id="email-input"
+                    id="gh-email-input"
                     name="email"
                     placeholder="you@domain.com"
                     autocomplete="email"
                     required
-                    aria-describedby="email-error"
+                    aria-describedby="gh-email-error"
                   />
-                  <p class="field-error" id="email-error" role="alert" aria-live="polite"></p>
+                  <p class="field-error" id="gh-email-error" role="alert" aria-live="polite"></p>
                 </div>
 
                 <div class="form-group">
-                  <label class="form-label" for="contact-phone-input">
+                  <label class="form-label" for="gh-phone-input">
                     Phone / WhatsApp <span class="optional-tag">(Optional)</span>
                   </label>
                   <input
                     class="form-input"
                     type="tel"
-                    id="contact-phone-input"
+                    id="gh-phone-input"
                     name="phone"
                     placeholder="01XXXXXXXXX"
                   />
@@ -457,30 +529,28 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="message-input" id="message-label">
-                  Project Scope &amp; Requirements <span class="required-mark" aria-hidden="true">*</span>
+                <label class="form-label" for="gh-message-input">
+                  How can we help? <span class="required-mark" aria-hidden="true">*</span>
                 </label>
                 <textarea
                   class="form-input form-textarea"
-                  id="message-input"
+                  id="gh-message-input"
                   name="message"
                   rows="3"
                   required
-                  placeholder="Share your business goals, key features needed (e.g. POS billing, storefront, dashboard), and ideal timeline."
+                  placeholder="Share your order question, shipping update request, product inquiry, or account support issue."
                 ></textarea>
               </div>
 
               <div class="form-footer">
-                <button type="submit" class="btn btn-primary" id="submit-btn">
-                  <span>Request Software Quote</span>
+                <button type="submit" class="btn btn-primary" id="gh-submit-btn">
+                  <span>Send Help Request</span>
                   <span class="btn-arrow" aria-hidden="true">&rarr;</span>
                 </button>
-                <span class="form-note" id="inquiry-mode-note">
-                  Software Solutions inquiry
-                </span>
+                <span class="form-note">General Help &amp; Support · Direct reply from DVL</span>
               </div>
 
-              <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+              <div class="form-status" id="gh-form-status" role="status" aria-live="polite"></div>
             </form>
           </div>
         </div>

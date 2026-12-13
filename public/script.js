@@ -1297,6 +1297,8 @@
 
   if (openTrackBtn) openTrackBtn.addEventListener("click", openTrackModal);
   if (goodsTrackBtn) goodsTrackBtn.addEventListener("click", openTrackModal);
+  var contactTrackBtn = document.getElementById("contact-track-btn");
+  if (contactTrackBtn) contactTrackBtn.addEventListener("click", openTrackModal);
   if (trackClose) trackClose.addEventListener("click", closeTrackModal);
   if (trackBackdrop) {
     trackBackdrop.addEventListener("click", function (e) {
@@ -1638,178 +1640,100 @@
   });
 
   /* ------------------------------------------------------------------------
-     Two Inquiry Modes: Software Solutions vs. General Help
+     Independent Inquiry Forms:
+       1. Dedicated LABS "Request a Quote" (#software-quote-form -> software_solution)
+       2. Standalone "General Help & Support" (#general-help-form -> general_help)
      ------------------------------------------------------------------------ */
-  var contactForm = document.getElementById("contact-form");
-  var contactFormCard = document.getElementById("contact-form-card");
-  var inquiryTypeInput = document.getElementById("inquiry-type-input");
-  var softwareFields = document.getElementById("software-fields");
-  var helpFields = document.getElementById("help-fields");
-  var softwareServiceSelect = document.getElementById("software-service-select");
-  var businessNameInput = document.getElementById("business-name-input");
-  var helpTopicSelect = document.getElementById("help-topic-select");
-  var helpOrderInput = document.getElementById("help-order-input");
-  var contactPhoneInput = document.getElementById("contact-phone-input");
-  var messageLabel = document.getElementById("message-label");
-  var messageInput = document.getElementById("message-input");
-  var inquiryModeNote = document.getElementById("inquiry-mode-note");
-  var labsQuoteBtn = document.getElementById("labs-quote-btn");
-  var modeTabs = document.querySelectorAll("[data-inquiry-mode]");
-  var quickInquiryBtns = document.querySelectorAll("[data-open-inquiry]");
-
-  var emailInput = document.getElementById("email-input");
-  var emailError = document.getElementById("email-error");
-  var formStatus = document.getElementById("form-status");
-  var submitBtn = document.getElementById("submit-btn");
-  var submitBtnLabel = submitBtn ? submitBtn.querySelector("span") : null;
-
-  var activeInquiryMode = "software_solution";
   var FORMSPREE_ENDPOINT = "https://formspree.io/f/xvkrkndl";
   var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-  function clearFormStatus() {
-    if (!formStatus) return;
-    formStatus.classList.remove("is-success", "is-error");
-    formStatus.textContent = "";
-  }
+  var labsQuoteSection = document.getElementById("labs-quote");
+  var swServiceSelect = document.getElementById("sw-service-select");
+  var swBusinessInput = document.getElementById("sw-business-input");
 
-  function getSubmitDefaultText() {
-    return activeInquiryMode === "software_solution"
-      ? "Request Software Quote"
-      : "Send Help Request";
-  }
-
-  function activateInquiryMode(mode, options) {
-    var nextMode = mode === "general_help" ? "general_help" : "software_solution";
-    activeInquiryMode = nextMode;
-
-    if (inquiryTypeInput) inquiryTypeInput.value = nextMode;
-    if (softwareFields) softwareFields.hidden = nextMode !== "software_solution";
-    if (helpFields) helpFields.hidden = nextMode !== "general_help";
-
-    modeTabs.forEach(function (tab) {
-      var isSelected = tab.getAttribute("data-inquiry-mode") === nextMode;
-      tab.classList.toggle("is-active", isSelected);
-      tab.setAttribute("aria-selected", String(isSelected));
-    });
-
-    if (messageLabel) {
-      messageLabel.textContent =
-        nextMode === "software_solution"
-          ? "Project Scope & Requirements *"
-          : "How can we help? *";
-    }
-
-    if (messageInput) {
-      messageInput.placeholder =
-        nextMode === "software_solution"
-          ? "Share your business goals, key features needed (e.g. POS billing, storefront, dashboard), and ideal timeline."
-          : "Tell us about your order, shipping question, product inquiry, or account support request.";
-    }
-
-    if (submitBtnLabel) {
-      submitBtnLabel.textContent = getSubmitDefaultText();
-    }
-
-    if (inquiryModeNote) {
-      inquiryModeNote.textContent =
-        nextMode === "software_solution"
-          ? "Software Solutions inquiry"
-          : "General Help & Support inquiry";
-    }
-
-    clearFormStatus();
-
-    if (options && options.scroll) {
-      var contactSec = document.getElementById("contact");
-      if (contactSec) contactSec.scrollIntoView({ behavior: "smooth" });
-    }
-
-    if (options && options.focus) {
-      if (contactFormCard) {
-        contactFormCard.classList.add("is-highlighted");
+  document.querySelectorAll("[data-quote-service]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var serviceName = btn.getAttribute("data-quote-service");
+      if (swServiceSelect && serviceName) {
+        swServiceSelect.value = serviceName;
+      }
+      if (labsQuoteSection) {
+        labsQuoteSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        labsQuoteSection.classList.add("is-highlighted");
         window.setTimeout(function () {
-          contactFormCard.classList.remove("is-highlighted");
+          labsQuoteSection.classList.remove("is-highlighted");
         }, 1200);
       }
       window.setTimeout(function () {
-        var firstField =
-          nextMode === "software_solution" ? softwareServiceSelect : helpTopicSelect;
-        if (firstField) firstField.focus();
-      }, 320);
-    }
-  }
-
-  modeTabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      activateInquiryMode(tab.getAttribute("data-inquiry-mode"), { scroll: false, focus: false });
+        if (swBusinessInput) swBusinessInput.focus();
+      }, 360);
     });
   });
 
-  quickInquiryBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      activateInquiryMode(btn.getAttribute("data-open-inquiry"), { scroll: false, focus: true });
-    });
-  });
+  function wireStandaloneInquiryForm(cfg) {
+    var form = document.getElementById(cfg.formId);
+    if (!form) return;
 
-  if (labsQuoteBtn) {
-    labsQuoteBtn.addEventListener("click", function () {
-      activateInquiryMode("software_solution", { scroll: true, focus: true });
-    });
-  }
+    var categorySelect = document.getElementById(cfg.categorySelectId);
+    var extraInput = cfg.extraInputId ? document.getElementById(cfg.extraInputId) : null;
+    var emailInput = document.getElementById(cfg.emailInputId);
+    var emailError = document.getElementById(cfg.emailErrorId);
+    var phoneInput = document.getElementById(cfg.phoneInputId);
+    var messageInput = document.getElementById(cfg.messageInputId);
+    var submitBtn = document.getElementById(cfg.submitBtnId);
+    var submitLabel = submitBtn ? submitBtn.querySelector("span") : null;
+    var statusEl = document.getElementById(cfg.statusElId);
 
-  function setSubmitting(isSubmitting) {
-    if (!submitBtn) return;
-    submitBtn.disabled = isSubmitting;
-    submitBtn.setAttribute("aria-busy", String(isSubmitting));
-    if (submitBtnLabel) {
-      submitBtnLabel.textContent = isSubmitting ? "Sending..." : getSubmitDefaultText();
-    }
-  }
-
-  function validateEmail() {
-    if (!emailInput || !emailError) return true;
-    var value = emailInput.value.trim();
-
-    if (!value) {
-      emailInput.classList.add("is-invalid");
-      emailInput.setAttribute("aria-invalid", "true");
-      emailError.textContent = "Please enter your email address.";
-      return false;
+    function clearStatus() {
+      if (!statusEl) return;
+      statusEl.className = "form-status";
+      statusEl.textContent = "";
     }
 
-    if (!EMAIL_REGEX.test(value)) {
-      emailInput.classList.add("is-invalid");
-      emailInput.setAttribute("aria-invalid", "true");
-      emailError.textContent = "Please enter a valid email address (e.g., name@domain.com).";
-      return false;
-    }
-
-    emailInput.classList.remove("is-invalid");
-    emailInput.setAttribute("aria-invalid", "false");
-    emailError.textContent = "";
-    return true;
-  }
-
-  if (emailInput) {
-    emailInput.addEventListener("blur", function () {
-      if (emailInput.value.trim().length > 0) validateEmail();
-    });
-
-    emailInput.addEventListener("input", function () {
-      if (emailInput.classList.contains("is-invalid")) validateEmail();
-      if (
-        formStatus &&
-        (formStatus.classList.contains("is-success") ||
-          formStatus.classList.contains("is-error"))
-      ) {
-        clearFormStatus();
+    function setBusy(busy) {
+      if (!submitBtn) return;
+      submitBtn.disabled = busy;
+      submitBtn.setAttribute("aria-busy", String(busy));
+      if (submitLabel) {
+        submitLabel.textContent = busy ? "Sending..." : cfg.defaultButtonText;
       }
-    });
-  }
+    }
 
-  if (contactForm) {
-    contactForm.addEventListener("submit", function (event) {
+    function validateEmail() {
+      if (!emailInput || !emailError) return true;
+      var value = emailInput.value.trim();
+
+      if (!value) {
+        emailInput.classList.add("is-invalid");
+        emailInput.setAttribute("aria-invalid", "true");
+        emailError.textContent = "Please enter your email address.";
+        return false;
+      }
+
+      if (!EMAIL_REGEX.test(value)) {
+        emailInput.classList.add("is-invalid");
+        emailInput.setAttribute("aria-invalid", "true");
+        emailError.textContent = "Please enter a valid email address (e.g., name@domain.com).";
+        return false;
+      }
+
+      emailInput.classList.remove("is-invalid");
+      emailInput.setAttribute("aria-invalid", "false");
+      emailError.textContent = "";
+      return true;
+    }
+
+    if (emailInput) {
+      emailInput.addEventListener("blur", function () {
+        if (emailInput.value.trim().length > 0) validateEmail();
+      });
+      emailInput.addEventListener("input", function () {
+        if (emailInput.classList.contains("is-invalid")) validateEmail();
+        clearStatus();
+      });
+    }
+
+    form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (!validateEmail()) {
         emailInput.focus();
@@ -1819,57 +1743,44 @@
       var submittedEmail = emailInput.value.trim();
       var messageVal = messageInput ? messageInput.value.trim() : "";
       if (messageVal.length < 4) {
-        if (formStatus) {
-          formStatus.className = "form-status is-error";
-          formStatus.textContent =
-            activeInquiryMode === "software_solution"
-              ? "Please share a brief overview of your project requirements."
-              : "Please tell us how we can help.";
+        if (statusEl) {
+          statusEl.className = "form-status is-error";
+          statusEl.textContent = cfg.emptyMessageError;
         }
         if (messageInput) messageInput.focus();
         return;
       }
 
-      var isSoftware = activeInquiryMode === "software_solution";
-      var serviceCategory = isSoftware
-        ? softwareServiceSelect
-          ? softwareServiceSelect.value
-          : "Custom Software"
-        : helpTopicSelect
-          ? helpTopicSelect.value
-          : "General Help";
-      var phoneVal = contactPhoneInput ? normalizeBDPhone(contactPhoneInput.value) : "";
-      var businessVal =
-        isSoftware && businessNameInput ? businessNameInput.value.trim() : "";
-      var orderNumVal =
-        !isSoftware && helpOrderInput ? helpOrderInput.value.trim().toUpperCase() : "";
+      var serviceCategory = categorySelect ? categorySelect.value : cfg.defaultCategory;
+      var phoneVal = phoneInput ? normalizeBDPhone(phoneInput.value) : "";
+      var extraVal = extraInput ? extraInput.value.trim() : "";
+      if (cfg.extraFieldKey === "orderNumber" && extraVal) {
+        extraVal = extraVal.toUpperCase();
+      }
 
       var apiPayload = {
-        inquiryType: activeInquiryMode,
+        inquiryType: cfg.inquiryType,
         serviceCategory: serviceCategory,
         email: submittedEmail,
         phone: phoneVal || undefined,
-        businessName: businessVal || undefined,
-        orderNumber: orderNumVal || undefined,
         message: messageVal
       };
+      if (cfg.extraFieldKey && extraVal) {
+        apiPayload[cfg.extraFieldKey] = extraVal;
+      }
 
-      var endpoint = contactForm.getAttribute("action") || FORMSPREE_ENDPOINT;
+      var endpoint = form.getAttribute("action") || FORMSPREE_ENDPOINT;
       var formData = new FormData();
-      formData.append("inquiry_type", activeInquiryMode);
+      formData.append("inquiry_type", cfg.inquiryType);
       formData.append("category", serviceCategory);
       formData.append("email", submittedEmail);
       if (phoneVal) formData.append("phone", phoneVal);
-      if (businessVal) formData.append("business_name", businessVal);
-      if (orderNumVal) formData.append("order_number", orderNumVal);
+      if (cfg.extraFormKey && extraVal) formData.append(cfg.extraFormKey, extraVal);
       formData.append("message", messageVal);
-      formData.append(
-        "_subject",
-        (isSoftware ? "[DVL SOFTWARE SOLUTION] " : "[DVL GENERAL HELP] ") + serviceCategory
-      );
+      formData.append("_subject", cfg.subjectPrefix + serviceCategory);
 
-      clearFormStatus();
-      setSubmitting(true);
+      clearStatus();
+      setBusy(true);
 
       var backendReq =
         window.location.protocol === "file:"
@@ -1909,25 +1820,14 @@
           var fsRes = results[1];
 
           if (dbRes.ok || fsRes.ok) {
-            contactForm.reset();
-            activateInquiryMode(activeInquiryMode, { scroll: false, focus: false });
+            form.reset();
             emailInput.classList.remove("is-invalid");
             emailInput.setAttribute("aria-invalid", "false");
             emailError.textContent = "";
 
-            if (formStatus) {
-              formStatus.classList.add("is-success");
-              formStatus.textContent = isSoftware
-                ? 'Software Solutions quote request received for "' +
-                  serviceCategory +
-                  '" (' +
-                  submittedEmail +
-                  "). Our team will review your scope and reply directly."
-                : 'General Help request received under "' +
-                  serviceCategory +
-                  '" (' +
-                  submittedEmail +
-                  "). Our support team will follow up shortly.";
+            if (statusEl) {
+              statusEl.className = "form-status is-success";
+              statusEl.textContent = cfg.successMessage(serviceCategory, submittedEmail);
             }
             return;
           }
@@ -1935,16 +1835,74 @@
           var errMsg =
             (dbRes.data && dbRes.data.error) ||
             "Unable to submit right now. Please try again or reach us at dodomi.ltd@gmail.com / +8801585933836.";
-          if (formStatus) {
-            formStatus.classList.add("is-error");
-            formStatus.textContent = errMsg;
+          if (statusEl) {
+            statusEl.className = "form-status is-error";
+            statusEl.textContent = errMsg;
           }
         })
         .finally(function () {
-          setSubmitting(false);
+          setBusy(false);
         });
     });
   }
+
+  // 1. Dedicated Dodomi LABS Software Quote Form
+  wireStandaloneInquiryForm({
+    inquiryType: "software_solution",
+    formId: "software-quote-form",
+    categorySelectId: "sw-service-select",
+    extraInputId: "sw-business-input",
+    extraFieldKey: "businessName",
+    extraFormKey: "business_name",
+    emailInputId: "sw-email-input",
+    emailErrorId: "sw-email-error",
+    phoneInputId: "sw-phone-input",
+    messageInputId: "sw-message-input",
+    submitBtnId: "sw-submit-btn",
+    statusElId: "sw-form-status",
+    defaultButtonText: "Request a Quote",
+    defaultCategory: "Custom Business Website",
+    subjectPrefix: "[DVL SOFTWARE SOLUTION] ",
+    emptyMessageError: "Please share a brief overview of your project requirements.",
+    successMessage: function (cat, email) {
+      return (
+        'Software quote request received for "' +
+        cat +
+        '" (' +
+        email +
+        "). Our engineering team will review your scope and reply directly."
+      );
+    }
+  });
+
+  // 2. Standalone General Help & Support Form
+  wireStandaloneInquiryForm({
+    inquiryType: "general_help",
+    formId: "general-help-form",
+    categorySelectId: "gh-topic-select",
+    extraInputId: "gh-order-input",
+    extraFieldKey: "orderNumber",
+    extraFormKey: "order_number",
+    emailInputId: "gh-email-input",
+    emailErrorId: "gh-email-error",
+    phoneInputId: "gh-phone-input",
+    messageInputId: "gh-message-input",
+    submitBtnId: "gh-submit-btn",
+    statusElId: "gh-form-status",
+    defaultButtonText: "Send Help Request",
+    defaultCategory: "Order & Shipping Help",
+    subjectPrefix: "[DVL GENERAL HELP] ",
+    emptyMessageError: "Please tell us how we can help.",
+    successMessage: function (cat, email) {
+      return (
+        'Support request received under "' +
+        cat +
+        '" (' +
+        email +
+        "). Our team will follow up shortly."
+      );
+    }
+  });
 
   /* ------------------------------------------------------------------------
      Hydrate Live Store Config & Catalog from Express API
