@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS products (
   group_key VARCHAR(64) NOT NULL,
   name VARCHAR(140) NOT NULL,
   variant_label VARCHAR(64),
-  category VARCHAR(64) NOT NULL,
+  category VARCHAR(64) NOT NULL DEFAULT 'Pet Supplies',
+  subcategory VARCHAR(64) NOT NULL DEFAULT 'Food & Treats',
   size_label VARCHAR(48) NOT NULL,
   price INTEGER NOT NULL CHECK (price >= 0),
   stock_qty INTEGER NOT NULL DEFAULT 0 CHECK (stock_qty >= 0),
@@ -34,6 +35,7 @@ CREATE TABLE IF NOT EXISTS products (
 );
 
 -- Safe idempotent migrations for existing databases
+ALTER TABLE products ADD COLUMN IF NOT EXISTS subcategory VARCHAR(64) NOT NULL DEFAULT 'Food & Treats';
 ALTER TABLE products ADD COLUMN IF NOT EXISTS thumbnail_url TEXT;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS previous_image_url TEXT;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS previous_thumbnail_url TEXT;
@@ -92,6 +94,9 @@ CREATE TABLE IF NOT EXISTS payment_verifications (
 -- Indexes for storefront & admin queries
 CREATE INDEX IF NOT EXISTS idx_products_group_active
   ON products (group_key, is_active, sort_order);
+
+CREATE INDEX IF NOT EXISTS idx_products_category_active
+  ON products (category, subcategory, is_active, sort_order);
 
 CREATE INDEX IF NOT EXISTS idx_orders_number
   ON orders (order_number);

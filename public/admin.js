@@ -11,6 +11,41 @@
   var cachedVerifications = [];
   var cachedProducts = [];
 
+  var CATALOG_TAXONOMY = [
+    {
+      name: "Pet Supplies",
+      subcategories: [
+        { name: "Food & Treats", hint: "Dry food, wet food, treats, snacks" },
+        { name: "Litter & Hygiene", hint: "Cat litter, grooming" },
+        { name: "Toys & Apparel", hint: "Toys, pet clothes, collars & accessories" },
+        { name: "Health & Wellness", hint: "Pet medicine, supplements" }
+      ]
+    },
+    {
+      name: "Apparel",
+      subcategories: [
+        { name: "Men", hint: "Tops & Shirts, Bottoms & Pants, Footwear" },
+        { name: "Women", hint: "Tops & Shirts, Bottoms & Pants, Footwear" },
+        { name: "Kids", hint: "Clothing, Footwear" }
+      ]
+    },
+    {
+      name: "Accessories",
+      subcategories: [
+        { name: "Watches & Eyewear", hint: "Watches, Sunglasses" },
+        { name: "Belts & Small Goods", hint: "Belts, Wallets" },
+        { name: "Seasonal & Everyday", hint: "Socks, Gloves, Scarves" }
+      ]
+    },
+    {
+      name: "Tech & Gadgets",
+      subcategories: [
+        { name: "Mobile & Audio", hint: "Chargers, Earbuds, Cases" },
+        { name: "Smart & Desk Gear", hint: "Smartwatches, Desk Accessories" }
+      ]
+    }
+  ];
+
   var authSection = document.getElementById("admin-auth-section");
   var dashboardSection = document.getElementById("admin-dashboard");
   var loginForm = document.getElementById("admin-login-form");
@@ -32,10 +67,14 @@
   var toggleAddProductBtn = document.getElementById("toggle-add-product-btn");
   var cancelAddProductBtn = document.getElementById("cancel-add-product-btn");
   var addProductForm = document.getElementById("admin-add-product-form");
+  var npFormTitle = document.getElementById("np-form-title");
+  var npEditId = document.getElementById("np-edit-id");
   var npSku = document.getElementById("np-sku");
   var npName = document.getElementById("np-name");
   var npSize = document.getElementById("np-size");
   var npCategory = document.getElementById("np-category");
+  var npSubcategory = document.getElementById("np-subcategory");
+  var npSubcategoryHint = document.getElementById("np-subcategory-hint");
   var npPrice = document.getElementById("np-price");
   var npStock = document.getElementById("np-stock");
   var npSummary = document.getElementById("np-summary");
@@ -44,6 +83,110 @@
   var npImageUrl = document.getElementById("np-image-url");
   var npThumbUrl = document.getElementById("np-thumb-url");
   var npSubmitBtn = document.getElementById("np-submit-btn");
+
+  function findCategoryObj(categoryName) {
+    for (var i = 0; i < CATALOG_TAXONOMY.length; i++) {
+      if (CATALOG_TAXONOMY[i].name === categoryName) return CATALOG_TAXONOMY[i];
+    }
+    return CATALOG_TAXONOMY[0];
+  }
+
+  function updateSubcategoryHint() {
+    if (!npSubcategoryHint || !npCategory || !npSubcategory) return;
+    var catObj = findCategoryObj(npCategory.value);
+    var subName = npSubcategory.value;
+    var subObj = null;
+    for (var i = 0; i < catObj.subcategories.length; i++) {
+      if (catObj.subcategories[i].name === subName) {
+        subObj = catObj.subcategories[i];
+        break;
+      }
+    }
+    npSubcategoryHint.textContent = subObj ? "Includes: " + subObj.hint : "";
+  }
+
+  function populateSubcategoryDropdown(categoryName, selectedSubcategory) {
+    if (!npSubcategory) return;
+    var catObj = findCategoryObj(categoryName);
+    npSubcategory.textContent = "";
+    catObj.subcategories.forEach(function (sub) {
+      var opt = document.createElement("option");
+      opt.value = sub.name;
+      opt.textContent = sub.name + " — " + sub.hint;
+      if (selectedSubcategory && sub.name === selectedSubcategory) {
+        opt.selected = true;
+      }
+      npSubcategory.appendChild(opt);
+    });
+    updateSubcategoryHint();
+  }
+
+  function initTaxonomyDropdowns() {
+    if (!npCategory || !npSubcategory) return;
+    npCategory.textContent = "";
+    CATALOG_TAXONOMY.forEach(function (cat) {
+      var opt = document.createElement("option");
+      opt.value = cat.name;
+      opt.textContent = cat.name;
+      npCategory.appendChild(opt);
+    });
+    populateSubcategoryDropdown(CATALOG_TAXONOMY[0].name);
+
+    npCategory.addEventListener("change", function () {
+      populateSubcategoryDropdown(npCategory.value);
+    });
+    npSubcategory.addEventListener("change", updateSubcategoryHint);
+  }
+
+  function openProductFormForAdd() {
+    if (!addProductForm) return;
+    addProductForm.reset();
+    if (npEditId) npEditId.value = "";
+    if (npFormTitle) npFormTitle.textContent = "Add New Product SKU";
+    if (npSku) npSku.readOnly = false;
+    if (npSubmitBtn) npSubmitBtn.textContent = "Create Product";
+    if (npCategory) npCategory.value = CATALOG_TAXONOMY[0].name;
+    populateSubcategoryDropdown(CATALOG_TAXONOMY[0].name);
+    if (npPrice) npPrice.value = "250";
+    if (npStock) npStock.value = "50";
+    if (npImageUrl) npImageUrl.value = "";
+    if (npThumbUrl) npThumbUrl.value = "";
+    if (npUploadMeta) {
+      npUploadMeta.textContent = "No image uploaded yet (auto-generates WebP thumb + main).";
+    }
+    addProductForm.hidden = false;
+    if (npSku) npSku.focus();
+  }
+
+  function openProductFormForEdit(product) {
+    if (!addProductForm || !product) return;
+    if (npEditId) npEditId.value = String(product.id);
+    if (npFormTitle) npFormTitle.textContent = "Edit Product — " + product.sku;
+    if (npSku) {
+      npSku.value = product.sku;
+      npSku.readOnly = true;
+    }
+    if (npName) npName.value = product.name || "";
+    if (npSize) npSize.value = product.sizeLabel || "";
+    var catObj = findCategoryObj(product.category);
+    if (npCategory) npCategory.value = catObj.name;
+    populateSubcategoryDropdown(catObj.name, product.subcategory);
+    if (npPrice) npPrice.value = String(product.price);
+    if (npStock) npStock.value = String(product.stockQty);
+    if (npSummary) npSummary.value = product.summary || "";
+    if (npImageUrl) npImageUrl.value = "";
+    if (npThumbUrl) npThumbUrl.value = "";
+    if (npUploadMeta) {
+      npUploadMeta.textContent =
+        "Current image kept unless you upload a new photo (auto-generates WebP thumb + main).";
+    }
+    if (npSubmitBtn) npSubmitBtn.textContent = "Save Product Changes";
+    addProductForm.hidden = false;
+    addProductForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (npCategory) npCategory.focus();
+  }
+
+  initTaxonomyDropdowns();
 
   var filterOrderQ = document.getElementById("filter-order-q");
   var filterOrderStatus = document.getElementById("filter-order-status");
@@ -557,12 +700,19 @@
       tdSku.textContent = p.sku;
 
       var tdName = document.createElement("td");
-      tdName.textContent =
+      var titleSpan = document.createElement("span");
+      titleSpan.className = "admin-prod-title";
+      titleSpan.textContent =
         p.name +
         (p.variantLabel ? " — " + p.variantLabel : "") +
         " (" +
         p.sizeLabel +
         ")";
+      var taxSpan = document.createElement("span");
+      taxSpan.className = "admin-prod-taxonomy";
+      taxSpan.textContent = p.category + (p.subcategory ? " · " + p.subcategory : "");
+      tdName.appendChild(titleSpan);
+      tdName.appendChild(taxSpan);
 
       var tdPrice = document.createElement("td");
       var priceInput = document.createElement("input");
@@ -724,7 +874,16 @@
           });
       });
 
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn btn-outline btn-sm";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", function () {
+        openProductFormForEdit(p);
+      });
+
       actionsWrap.appendChild(saveBtn);
+      actionsWrap.appendChild(editBtn);
       actionsWrap.appendChild(uploadLabel);
       actionsWrap.appendChild(revertBtn);
       actionsWrap.appendChild(deleteBtn);
@@ -743,12 +902,17 @@
 
   if (toggleAddProductBtn && addProductForm) {
     toggleAddProductBtn.addEventListener("click", function () {
-      addProductForm.hidden = !addProductForm.hidden;
+      if (!addProductForm.hidden && (!npEditId || !npEditId.value)) {
+        addProductForm.hidden = true;
+      } else {
+        openProductFormForAdd();
+      }
     });
   }
 
   if (cancelAddProductBtn && addProductForm) {
     cancelAddProductBtn.addEventListener("click", function () {
+      if (npEditId) npEditId.value = "";
       addProductForm.hidden = true;
     });
   }
@@ -775,19 +939,65 @@
   if (addProductForm) {
     addProductForm.addEventListener("submit", function (e) {
       e.preventDefault();
+      var editId = npEditId ? npEditId.value.trim() : "";
       var sku = npSku.value.trim().toUpperCase();
       var name = npName.value.trim();
       var sizeLabel = npSize.value.trim();
+      var category = npCategory.value.trim();
+      var subcategory = npSubcategory.value.trim();
       var summary = npSummary.value.trim();
+      var price = Number.parseInt(npPrice.value, 10);
+      var stockQty = Number.parseInt(npStock.value, 10);
+
+      if (!sku || !name || !sizeLabel || !category || !subcategory || !summary) {
+        showGlobalStatus("Fill in SKU, Name, Size, Category, Subcategory, and Summary.", true);
+        return;
+      }
+
+      if (editId) {
+        var patchPayload = {
+          name: name,
+          sizeLabel: sizeLabel,
+          category: category,
+          subcategory: subcategory,
+          price: price,
+          stockQty: stockQty,
+          summary: summary
+        };
+        if (npImageUrl.value) {
+          patchPayload.imageUrl = npImageUrl.value;
+          patchPayload.thumbnailUrl = npThumbUrl.value || npImageUrl.value;
+          patchPayload.imageTransform = "none";
+        }
+
+        npSubmitBtn.disabled = true;
+        apiFetch("/api/admin/products/" + encodeURIComponent(editId), {
+          method: "PATCH",
+          body: patchPayload
+        })
+          .then(function () {
+            addProductForm.reset();
+            npEditId.value = "";
+            npImageUrl.value = "";
+            npThumbUrl.value = "";
+            addProductForm.hidden = true;
+            showGlobalStatus("Updated " + sku + " (" + category + " · " + subcategory + ").", false);
+            return loadAllData();
+          })
+          .catch(function (err) {
+            showGlobalStatus(err.message, true);
+          })
+          .finally(function () {
+            npSubmitBtn.disabled = false;
+          });
+        return;
+      }
+
       var slug = name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
 
-      if (!sku || !name || !sizeLabel || !summary) {
-        showGlobalStatus("Fill in SKU, Product Name, Size, and Summary.", true);
-        return;
-      }
       if (!npImageUrl.value) {
         showGlobalStatus("Please upload a product image first.", true);
         return;
@@ -801,10 +1011,11 @@
           slug: slug + "-" + sku.toLowerCase(),
           groupKey: slug + "-" + sku.toLowerCase(),
           name: name,
-          category: (npCategory.value.trim() || "PET CARE").toUpperCase(),
+          category: category,
+          subcategory: subcategory,
           sizeLabel: sizeLabel,
-          price: Number.parseInt(npPrice.value, 10),
-          stockQty: Number.parseInt(npStock.value, 10),
+          price: price,
+          stockQty: stockQty,
           summary: summary,
           imageUrl: npImageUrl.value,
           thumbnailUrl: npThumbUrl.value || npImageUrl.value,
@@ -817,7 +1028,10 @@
           npThumbUrl.value = "";
           npUploadMeta.textContent = "No image uploaded yet (auto-generates WebP thumb + main).";
           addProductForm.hidden = true;
-          showGlobalStatus("Created new product " + sku + ".", false);
+          showGlobalStatus(
+            "Created new product " + sku + " (" + category + " · " + subcategory + ").",
+            false
+          );
           return loadAllData();
         })
         .catch(function (err) {

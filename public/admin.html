@@ -186,11 +186,12 @@
 
           <form id="admin-add-product-form" class="admin-add-card" hidden novalidate>
             <div class="admin-add-head">
-              <h3 class="admin-add-title">Add New Product SKU</h3>
+              <h3 class="admin-add-title" id="np-form-title">Add New Product SKU</h3>
               <button type="button" class="cart-item-remove" id="cancel-add-product-btn">
                 Close
               </button>
             </div>
+            <input type="hidden" id="np-edit-id" value="" />
             <div class="form-row-3">
               <div class="form-group">
                 <label class="form-label" for="np-sku">SKU *</label>
@@ -198,24 +199,31 @@
               </div>
               <div class="form-group">
                 <label class="form-label" for="np-name">Product Name *</label>
-                <input type="text" id="np-name" class="form-input" placeholder="Dodomi Cat Toy" required />
+                <input type="text" id="np-name" class="form-input" placeholder="Dodomi Product Name" required />
               </div>
               <div class="form-group">
                 <label class="form-label" for="np-size">Size / Pack *</label>
                 <input type="text" id="np-size" class="form-input" placeholder="1 Pack" required />
               </div>
             </div>
-            <div class="form-row-3">
+            <div class="form-row-2">
               <div class="form-group">
-                <label class="form-label" for="np-category">Category</label>
-                <input type="text" id="np-category" class="form-input" value="PET CARE" />
+                <label class="form-label" for="np-category">Category *</label>
+                <select id="np-category" class="form-input form-select" required></select>
               </div>
+              <div class="form-group">
+                <label class="form-label" for="np-subcategory">Subcategory *</label>
+                <select id="np-subcategory" class="form-input form-select" required></select>
+                <p class="admin-taxonomy-hint" id="np-subcategory-hint"></p>
+              </div>
+            </div>
+            <div class="form-row-2">
               <div class="form-group">
                 <label class="form-label" for="np-price">Price (৳) *</label>
                 <input type="number" id="np-price" class="form-input" min="0" step="1" value="250" required />
               </div>
               <div class="form-group">
-                <label class="form-label" for="np-stock">Initial Stock *</label>
+                <label class="form-label" for="np-stock">Stock *</label>
                 <input type="number" id="np-stock" class="form-input" min="0" step="1" value="50" required />
               </div>
             </div>

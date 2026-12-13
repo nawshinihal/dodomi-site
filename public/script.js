@@ -16,6 +16,40 @@
     deliveryZones: [
       { id: "inside_rajshahi", label: "Inside Rajshahi", fee: 70 },
       { id: "outside_rajshahi", label: "Outside Rajshahi", fee: 130 }
+    ],
+    catalogTaxonomy: [
+      {
+        name: "Pet Supplies",
+        subcategories: [
+          { name: "Food & Treats", hint: "Dry food, wet food, treats, snacks" },
+          { name: "Litter & Hygiene", hint: "Cat litter, grooming" },
+          { name: "Toys & Apparel", hint: "Toys, pet clothes, collars & accessories" },
+          { name: "Health & Wellness", hint: "Pet medicine, supplements" }
+        ]
+      },
+      {
+        name: "Apparel",
+        subcategories: [
+          { name: "Men", hint: "Tops & Shirts, Bottoms & Pants, Footwear" },
+          { name: "Women", hint: "Tops & Shirts, Bottoms & Pants, Footwear" },
+          { name: "Kids", hint: "Clothing, Footwear" }
+        ]
+      },
+      {
+        name: "Accessories",
+        subcategories: [
+          { name: "Watches & Eyewear", hint: "Watches, Sunglasses" },
+          { name: "Belts & Small Goods", hint: "Belts, Wallets" },
+          { name: "Seasonal & Everyday", hint: "Socks, Gloves, Scarves" }
+        ]
+      },
+      {
+        name: "Tech & Gadgets",
+        subcategories: [
+          { name: "Mobile & Audio", hint: "Chargers, Earbuds, Cases" },
+          { name: "Smart & Desk Gear", hint: "Smartwatches, Desk Accessories" }
+        ]
+      }
     ]
   };
 
@@ -27,7 +61,8 @@
       groupKey: "cat-litter",
       name: "Dodomi Cat Litter",
       variantLabel: null,
-      category: "CAT LITTER",
+      category: "Pet Supplies",
+      subcategory: "Litter & Hygiene",
       sizeLabel: "10L Pack",
       price: 650,
       stockQty: 50,
@@ -61,7 +96,8 @@
       groupKey: "cat-treats",
       name: "Dodomi Cat Treats",
       variantLabel: "Tuna",
-      category: "LICKABLE CAT TREATS",
+      category: "Pet Supplies",
+      subcategory: "Food & Treats",
       sizeLabel: "15g Sachet",
       price: 180,
       stockQty: 50,
@@ -95,7 +131,8 @@
       groupKey: "cat-treats",
       name: "Dodomi Cat Treats",
       variantLabel: "Chicken",
-      category: "LICKABLE CAT TREATS",
+      category: "Pet Supplies",
+      subcategory: "Food & Treats",
       sizeLabel: "15g Sachet",
       price: 180,
       stockQty: 50,
@@ -129,7 +166,8 @@
       groupKey: "cat-treats",
       name: "Dodomi Cat Treats",
       variantLabel: "Salmon",
-      category: "LICKABLE CAT TREATS",
+      category: "Pet Supplies",
+      subcategory: "Food & Treats",
       sizeLabel: "15g Sachet",
       price: 180,
       stockQty: 50,
@@ -163,7 +201,8 @@
       groupKey: "cat-wet-food",
       name: "Dodomi Cat Wet Food",
       variantLabel: null,
-      category: "DAILY WET FOOD",
+      category: "Pet Supplies",
+      subcategory: "Food & Treats",
       sizeLabel: "85g Pouch",
       price: 140,
       stockQty: 50,
@@ -197,7 +236,8 @@
       groupKey: "cat-wet-snack",
       name: "Dodomi Cat Wet Snack",
       variantLabel: null,
-      category: "WET SNACK REWARD",
+      category: "Pet Supplies",
+      subcategory: "Food & Treats",
       sizeLabel: "100g Spout",
       price: 160,
       stockQty: 50,
@@ -234,6 +274,8 @@
   var productsById = new Map();
   var groupedProducts = [];
   var selectedVariantByGroup = {};
+  var selectedCategory = "ALL";
+  var selectedSubcategory = "ALL";
   var cart = []; // [{ productId, quantity }]
   var activeInvoiceOrder = null;
   var activeInvoicePhone = "";
@@ -429,15 +471,229 @@
   }
 
   /* ------------------------------------------------------------------------
-     Render Dodomi GOODS Grid (4 Cards / 6 SKUs grouped by groupKey)
+     Dynamic 2-Level Category -> Subcategory Filter Tabs & Dodomi GOODS Grid
+     Only Categories & Subcategories containing >= 1 active product are shown.
      ------------------------------------------------------------------------ */
   var goodsGrid = document.getElementById("goods-grid");
+  var goodsTaxonomyNav = document.getElementById("goods-taxonomy-nav");
+  var goodsCategoryTabs = document.getElementById("goods-category-tabs");
+  var goodsSubcategoryTabs = document.getElementById("goods-subcategory-tabs");
+
+  function getTaxonomySchema() {
+    if (
+      storeConfig &&
+      Array.isArray(storeConfig.catalogTaxonomy) &&
+      storeConfig.catalogTaxonomy.length > 0
+    ) {
+      return storeConfig.catalogTaxonomy;
+    }
+    return FALLBACK_CONFIG.catalogTaxonomy;
+  }
+
+  function buildActiveTaxonomyTree() {
+    var catCounts = new Map();
+    var subCountsByCat = new Map();
+
+    groupedProducts.forEach(function (group) {
+      var p = group.variants[0];
+      var cat = p.category || "Pet Supplies";
+      var sub = p.subcategory || "";
+
+      catCounts.set(cat, (catCounts.get(cat) || 0) + 1);
+      if (!subCountsByCat.has(cat)) {
+        subCountsByCat.set(cat, new Map());
+      }
+      if (sub) {
+        var subMap = subCountsByCat.get(cat);
+        subMap.set(sub, (subMap.get(sub) || 0) + 1);
+      }
+    });
+
+    var schema = getTaxonomySchema();
+    var seenCats = new Set();
+    var tree = [];
+
+    schema.forEach(function (catDef) {
+      if (!catCounts.has(catDef.name)) return;
+      seenCats.add(catDef.name);
+      var subMap = subCountsByCat.get(catDef.name) || new Map();
+      var seenSubs = new Set();
+      var activeSubs = [];
+
+      (catDef.subcategories || []).forEach(function (subDef) {
+        if (!subMap.has(subDef.name)) return;
+        seenSubs.add(subDef.name);
+        activeSubs.push({ name: subDef.name, count: subMap.get(subDef.name) });
+      });
+
+      subMap.forEach(function (count, subName) {
+        if (!seenSubs.has(subName)) {
+          activeSubs.push({ name: subName, count: count });
+        }
+      });
+
+      tree.push({
+        name: catDef.name,
+        count: catCounts.get(catDef.name),
+        subcategories: activeSubs
+      });
+    });
+
+    // Include any non-standard active category if present
+    catCounts.forEach(function (count, catName) {
+      if (seenCats.has(catName)) return;
+      var subMap = subCountsByCat.get(catName) || new Map();
+      var activeSubs = [];
+      subMap.forEach(function (sCount, sName) {
+        activeSubs.push({ name: sName, count: sCount });
+      });
+      tree.push({
+        name: catName,
+        count: count,
+        subcategories: activeSubs
+      });
+    });
+
+    return tree;
+  }
+
+  function renderTaxonomyFilters() {
+    if (!goodsTaxonomyNav || !goodsCategoryTabs || !goodsSubcategoryTabs) return;
+
+    var tree = buildActiveTaxonomyTree();
+    if (tree.length === 0) {
+      goodsTaxonomyNav.hidden = true;
+      return;
+    }
+    goodsTaxonomyNav.hidden = false;
+
+    // If only 1 category has products, focus that category directly (hide future empty divisions)
+    if (tree.length === 1) {
+      selectedCategory = tree[0].name;
+    } else if (
+      selectedCategory !== "ALL" &&
+      !tree.some(function (c) {
+        return c.name === selectedCategory;
+      })
+    ) {
+      selectedCategory = "ALL";
+    }
+
+    var activeCatObj =
+      tree.find(function (c) {
+        return c.name === selectedCategory;
+      }) || null;
+
+    if (!activeCatObj) {
+      selectedSubcategory = "ALL";
+    } else if (activeCatObj.subcategories.length === 1) {
+      selectedSubcategory = activeCatObj.subcategories[0].name;
+    } else if (
+      selectedSubcategory !== "ALL" &&
+      !activeCatObj.subcategories.some(function (s) {
+        return s.name === selectedSubcategory;
+      })
+    ) {
+      selectedSubcategory = "ALL";
+    }
+
+    // Render Category Tabs
+    goodsCategoryTabs.textContent = "";
+
+    function appendCategoryTab(value, label, count) {
+      var isActive = selectedCategory === value;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "taxonomy-cat-btn" + (isActive ? " is-active" : "");
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(isActive));
+
+      var labelSpan = document.createElement("span");
+      labelSpan.textContent = label;
+      btn.appendChild(labelSpan);
+
+      if (typeof count === "number") {
+        var countSpan = document.createElement("span");
+        countSpan.className = "taxonomy-tab-count";
+        countSpan.textContent = String(count);
+        btn.appendChild(countSpan);
+      }
+
+      btn.addEventListener("click", function () {
+        if (selectedCategory === value) return;
+        selectedCategory = value;
+        selectedSubcategory = "ALL";
+        renderGoodsGrid();
+      });
+
+      goodsCategoryTabs.appendChild(btn);
+    }
+
+    if (tree.length > 1) {
+      appendCategoryTab("ALL", "All", groupedProducts.length);
+    }
+    tree.forEach(function (cat) {
+      appendCategoryTab(cat.name, cat.name, cat.count);
+    });
+
+    // Render Subcategory Tabs for the selected Category
+    goodsSubcategoryTabs.textContent = "";
+    if (!activeCatObj || activeCatObj.subcategories.length === 0) {
+      goodsSubcategoryTabs.hidden = true;
+      return;
+    }
+
+    goodsSubcategoryTabs.hidden = false;
+
+    function appendSubcategoryTab(value, label) {
+      var isActive = selectedSubcategory === value;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "taxonomy-sub-btn" + (isActive ? " is-active" : "");
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(isActive));
+      btn.textContent = label;
+      btn.addEventListener("click", function () {
+        if (selectedSubcategory === value) return;
+        selectedSubcategory = value;
+        renderGoodsGrid();
+      });
+      goodsSubcategoryTabs.appendChild(btn);
+    }
+
+    if (activeCatObj.subcategories.length > 1) {
+      appendSubcategoryTab("ALL", "All " + activeCatObj.name);
+    }
+    activeCatObj.subcategories.forEach(function (sub) {
+      appendSubcategoryTab(sub.name, sub.name);
+    });
+  }
 
   function renderGoodsGrid() {
     if (!goodsGrid) return;
+    renderTaxonomyFilters();
     goodsGrid.textContent = "";
 
-    groupedProducts.forEach(function (group) {
+    var visibleGroups = groupedProducts.filter(function (group) {
+      var p = group.variants[0];
+      if (selectedCategory !== "ALL" && p.category !== selectedCategory) {
+        return false;
+      }
+      if (selectedSubcategory !== "ALL" && p.subcategory !== selectedSubcategory) {
+        return false;
+      }
+      return true;
+    });
+
+    if (visibleGroups.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "goods-empty-state";
+      empty.textContent = "No products available in this category yet.";
+      goodsGrid.appendChild(empty);
+      return;
+    }
+
+    visibleGroups.forEach(function (group) {
       var activeId = selectedVariantByGroup[group.groupKey];
       var activeProduct =
         group.variants.find(function (v) {
@@ -522,7 +778,7 @@
         var metaBottom = document.createElement("div");
         metaBottom.className = "pack-meta-bottom";
         var leftMeta = document.createElement("span");
-        leftMeta.textContent = activeProduct.category;
+        leftMeta.textContent = activeProduct.subcategory || activeProduct.category;
         var rightMeta = document.createElement("span");
         rightMeta.textContent = activeProduct.sizeLabel.toUpperCase();
         metaBottom.appendChild(leftMeta);
@@ -542,7 +798,9 @@
       var titleWrap = document.createElement("div");
       var typeP = document.createElement("p");
       typeP.className = "product-type";
-      typeP.textContent = activeProduct.category;
+      typeP.textContent =
+        activeProduct.category +
+        (activeProduct.subcategory ? " · " + activeProduct.subcategory : "");
       var titleH3 = document.createElement("h3");
       titleH3.className = "product-title";
       titleH3.textContent =
@@ -659,7 +917,8 @@
     var stockInfo = formatStockInfo(product.stockQty);
 
     drawerSku.textContent = product.sku;
-    drawerCategory.textContent = product.category;
+    drawerCategory.textContent =
+      product.category + (product.subcategory ? " · " + product.subcategory : "");
     drawerTitle.textContent =
       product.name + (product.variantLabel ? " — " + product.variantLabel : "");
     drawerPrice.textContent = formatBDT(product.price);
@@ -1904,6 +2163,7 @@
           });
           if (currentVal) coZone.value = currentVal;
         }
+        renderGoodsGrid();
         updateCheckoutTotals();
       })
       .catch(function () {

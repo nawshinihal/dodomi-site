@@ -694,7 +694,7 @@ textarea {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -706,6 +706,116 @@ textarea {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
+}
+
+/* Minimal 2-Level Category & Subcategory Filter Tabs */
+.goods-taxonomy-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.goods-taxonomy-nav[hidden] {
+  display: none;
+}
+
+.taxonomy-cat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.taxonomy-cat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    color var(--transition);
+}
+
+.taxonomy-cat-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--color-text);
+  background: var(--bg-surface);
+}
+
+.taxonomy-cat-btn.is-active {
+  background: var(--color-secondary);
+  border-color: var(--border-hover);
+  color: var(--color-primary);
+}
+
+.taxonomy-tab-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.taxonomy-cat-btn.is-active .taxonomy-tab-count {
+  color: var(--color-accent);
+}
+
+.taxonomy-sub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.taxonomy-sub-tabs[hidden] {
+  display: none;
+}
+
+.taxonomy-sub-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px 8px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.taxonomy-sub-btn:hover {
+  color: var(--color-text);
+}
+
+.taxonomy-sub-btn.is-active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-accent);
+}
+
+.goods-empty-state {
+  grid-column: 1 / -1;
+  padding: 40px 24px;
+  text-align: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font-size: 0.94rem;
 }
 
 .goods-grid {

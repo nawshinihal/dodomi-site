@@ -305,6 +305,28 @@
   color: var(--text-muted);
 }
 
+.admin-taxonomy-hint {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--color-accent);
+}
+
+.admin-prod-title {
+  display: block;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.admin-prod-taxonomy {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
 .admin-add-footer {
   display: flex;
   justify-content: flex-end;

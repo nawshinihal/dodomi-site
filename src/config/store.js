@@ -1,5 +1,7 @@
 "use strict";
 
+const { CATALOG_TAXONOMY } = require("./catalogTaxonomy");
+
 const DELIVERY_ZONES = {
   inside_rajshahi: {
     id: "inside_rajshahi",
@@ -48,6 +50,7 @@ function getPublicConfig() {
     bkashNumber: bkash.number,
     bkashAccountType: bkash.accountType,
     bkashConfigured: bkash.isConfigured,
+    catalogTaxonomy: CATALOG_TAXONOMY,
     contact: {
       email: "dodomi.ltd@gmail.com",
       phone: "+8801585933836"

@@ -10,6 +10,7 @@ const { generateWebpPair, sanitizeBaseName } = require("../services/imageOptimiz
 const { deleteProductAssets } = require("../services/storage");
 const { formatProduct, SEEDED_DEFAULT_IMAGES } = require("./products");
 const { formatOrder } = require("./orders");
+const { validateTaxonomy, getDefaultSubcategory } = require("../config/catalogTaxonomy");
 
 const router = express.Router();
 
@@ -471,7 +472,19 @@ router.post("/products", async (req, res, next) => {
     const groupKey = String(b.groupKey || slug).trim().toLowerCase();
     const name = String(b.name || "").trim();
     const variantLabel = b.variantLabel ? String(b.variantLabel).trim() : null;
-    const category = String(b.category || "PET CARE").trim().toUpperCase();
+    const rawCategory = String(b.category || "Pet Supplies").trim();
+    const rawSubcategory = String(
+      b.subcategory || getDefaultSubcategory(rawCategory) || ""
+    ).trim();
+    const validTax = validateTaxonomy(rawCategory, rawSubcategory);
+    if (!validTax) {
+      throw new AppError(
+        400,
+        "Please select a valid Category and Subcategory from the Dodomi catalog taxonomy."
+      );
+    }
+    const category = validTax.category;
+    const subcategory = validTax.subcategory;
     const sizeLabel = String(b.sizeLabel || "").trim();
     const price = Number.parseInt(b.price, 10);
     const stockQty = Number.parseInt(b.stockQty, 10);
@@ -494,12 +507,12 @@ router.post("/products", async (req, res, next) => {
 
     const result = await query(
       `INSERT INTO products (
-         sku, slug, group_key, name, variant_label, category, size_label,
+         sku, slug, group_key, name, variant_label, category, subcategory, size_label,
          price, stock_qty, image_url, thumbnail_url, image_transform, summary,
          composition_label, composition, usage_label, usage_guide,
          specs_json, benefits_json, is_active, sort_order
        )
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18::jsonb,$19::jsonb,$20,$21)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19::jsonb,$20::jsonb,$21,$22)
        RETURNING *`,
       [
         sku,
@@ -508,6 +521,7 @@ router.post("/products", async (req, res, next) => {
         name,
         variantLabel,
         category,
+        subcategory,
         sizeLabel,
         price,
         stockQty,
@@ -571,6 +585,33 @@ router.patch("/products/:id", async (req, res, next) => {
     if (b.name !== undefined && String(b.name).trim()) {
       params.push(String(b.name).trim());
       updates.push(`name = $${params.length}`);
+    }
+
+    if (b.category !== undefined || b.subcategory !== undefined) {
+      const currentRes = await query(
+        `SELECT category, subcategory FROM products WHERE id = $1 LIMIT 1`,
+        [productId]
+      );
+      if (currentRes.rows.length === 0) {
+        throw new AppError(404, "Product not found.");
+      }
+      const nextCat =
+        b.category !== undefined ? String(b.category).trim() : currentRes.rows[0].category;
+      const nextSub =
+        b.subcategory !== undefined
+          ? String(b.subcategory).trim()
+          : getDefaultSubcategory(nextCat) || currentRes.rows[0].subcategory;
+      const validTax = validateTaxonomy(nextCat, nextSub);
+      if (!validTax) {
+        throw new AppError(
+          400,
+          "Invalid Category / Subcategory combination for Dodomi catalog taxonomy."
+        );
+      }
+      params.push(validTax.category);
+      updates.push(`category = $${params.length}`);
+      params.push(validTax.subcategory);
+      updates.push(`subcategory = $${params.length}`);
     }
 
     if (b.sizeLabel !== undefined && String(b.sizeLabel).trim()) {

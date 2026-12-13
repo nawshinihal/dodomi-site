@@ -5,7 +5,7 @@
 -- ==========================================================================
 
 INSERT INTO products (
-  sku, slug, group_key, name, variant_label, category, size_label,
+  sku, slug, group_key, name, variant_label, category, subcategory, size_label,
   price, stock_qty, image_url, thumbnail_url, image_transform,
   summary, composition_label, composition, usage_label, usage_guide,
   specs_json, benefits_json, is_active, sort_order
@@ -17,7 +17,8 @@ VALUES
     'cat-litter',
     'Dodomi Cat Litter',
     NULL,
-    'CAT LITTER',
+    'Pet Supplies',
+    'Litter & Hygiene',
     '10L Pack',
     650,
     50,
@@ -40,7 +41,8 @@ VALUES
     'cat-treats',
     'Dodomi Cat Treats',
     'Tuna',
-    'LICKABLE CAT TREATS',
+    'Pet Supplies',
+    'Food & Treats',
     '15g Sachet',
     180,
     50,
@@ -63,7 +65,8 @@ VALUES
     'cat-treats',
     'Dodomi Cat Treats',
     'Chicken',
-    'LICKABLE CAT TREATS',
+    'Pet Supplies',
+    'Food & Treats',
     '15g Sachet',
     180,
     50,
@@ -86,7 +89,8 @@ VALUES
     'cat-treats',
     'Dodomi Cat Treats',
     'Salmon',
-    'LICKABLE CAT TREATS',
+    'Pet Supplies',
+    'Food & Treats',
     '15g Sachet',
     180,
     50,
@@ -109,7 +113,8 @@ VALUES
     'cat-wet-food',
     'Dodomi Cat Wet Food',
     NULL,
-    'DAILY WET FOOD',
+    'Pet Supplies',
+    'Food & Treats',
     '85g Pouch',
     140,
     50,
@@ -132,7 +137,8 @@ VALUES
     'cat-wet-snack',
     'Dodomi Cat Wet Snack',
     NULL,
-    'WET SNACK REWARD',
+    'Pet Supplies',
+    'Food & Treats',
     '100g Spout',
     160,
     50,
@@ -181,3 +187,43 @@ UPDATE products
 SET image_url = '/images/cat-wet-snack-main.webp',
     thumbnail_url = '/images/cat-wet-snack-thumb.webp'
 WHERE sku = 'DGD-004' AND (thumbnail_url IS NULL OR image_url LIKE '%.jpg');
+
+-- Migrate legacy product categories into canonical 2-level Category -> Subcategory hierarchy
+UPDATE products
+SET category = 'Pet Supplies',
+    subcategory = 'Litter & Hygiene'
+WHERE category NOT IN ('Pet Supplies', 'Apparel', 'Accessories', 'Tech & Gadgets')
+  AND (
+    UPPER(category) LIKE '%LITTER%'
+    OR UPPER(category) LIKE '%HYGIENE%'
+    OR UPPER(category) LIKE '%GROOM%'
+    OR LOWER(name) LIKE '%litter%'
+  );
+
+UPDATE products
+SET category = 'Pet Supplies',
+    subcategory = 'Health & Wellness'
+WHERE category NOT IN ('Pet Supplies', 'Apparel', 'Accessories', 'Tech & Gadgets')
+  AND (
+    LOWER(name) LIKE '%vitamin%'
+    OR LOWER(name) LIKE '%supplement%'
+    OR LOWER(name) LIKE '%medicine%'
+    OR UPPER(category) LIKE '%HEALTH%'
+    OR UPPER(category) LIKE '%WELLNESS%'
+  );
+
+UPDATE products
+SET category = 'Pet Supplies',
+    subcategory = 'Toys & Apparel'
+WHERE category NOT IN ('Pet Supplies', 'Apparel', 'Accessories', 'Tech & Gadgets')
+  AND (
+    LOWER(name) LIKE '%toy%'
+    OR LOWER(name) LIKE '%collar%'
+    OR LOWER(name) LIKE '%harness%'
+    OR UPPER(category) LIKE '%TOY%'
+  );
+
+UPDATE products
+SET category = 'Pet Supplies',
+    subcategory = 'Food & Treats'
+WHERE category NOT IN ('Pet Supplies', 'Apparel', 'Accessories', 'Tech & Gadgets');

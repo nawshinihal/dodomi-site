@@ -52,6 +52,7 @@ function formatProduct(row) {
     name: row.name,
     variantLabel: row.variant_label,
     category: row.category,
+    subcategory: row.subcategory,
     sizeLabel: row.size_label,
     price: row.price,
     stockQty: row.stock_qty,
@@ -79,7 +80,7 @@ function formatProduct(row) {
   };
 }
 
-// GET /api/products — List active products (supports ?group= and ?category=)
+// GET /api/products — List active products (supports ?group=, ?category=, and ?subcategory=)
 router.get("/", async (req, res, next) => {
   try {
     const conditions = ["is_active = TRUE"];
@@ -91,8 +92,13 @@ router.get("/", async (req, res, next) => {
     }
 
     if (req.query.category) {
-      params.push(String(req.query.category).trim().toUpperCase());
-      conditions.push(`UPPER(category) = $${params.length}`);
+      params.push(String(req.query.category).trim().toLowerCase());
+      conditions.push(`LOWER(category) = $${params.length}`);
+    }
+
+    if (req.query.subcategory) {
+      params.push(String(req.query.subcategory).trim().toLowerCase());
+      conditions.push(`LOWER(subcategory) = $${params.length}`);
     }
 
     const result = await query(
