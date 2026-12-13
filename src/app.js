@@ -70,7 +70,7 @@ app.get(["/returns", "/returns/"], (req, res) => {
 });
 
 app.get(["/privacy", "/privacy/"], (req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, "policies", "privacy.html"));
+  res.redirect(301, "/terms");
 });
 
 app.get(["/terms", "/terms/"], (req, res) => {

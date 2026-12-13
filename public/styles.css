@@ -1464,11 +1464,69 @@ textarea {
   color: var(--text-muted);
 }
 
+.policy-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 20px;
+}
+
+.policy-toc a {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  border-bottom: 1px solid var(--border-hover);
+  padding-bottom: 3px;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.policy-toc a:hover {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
 .policy-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
   padding: 36px 40px;
+  overflow: hidden;
+  scroll-margin-top: calc(var(--header-height) + 20px);
+}
+
+.policy-card-spaced {
+  margin-top: 28px;
+}
+
+.policy-part-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: -36px -40px 28px;
+  padding: 14px 40px;
+  background: var(--color-secondary);
+  border-bottom: 1px solid var(--border-hover);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.policy-part-label {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.policy-part-title {
+  color: var(--color-text);
+}
+
+.policy-card-inner {
+  display: block;
 }
 
 .policy-block + .policy-block {
@@ -2761,6 +2819,11 @@ textarea {
     padding: 22px;
   }
 
+  .policy-part-bar {
+    margin: -22px -22px 22px;
+    padding: 12px 22px;
+  }
+
   .labs-quote-header,
   .support-panel-header {
     padding: 12px 20px;
@@ -2950,6 +3013,11 @@ textarea {
   .labs-work-top,
   .labs-quote-header,
   .support-panel-header {
+    padding: 11px 16px;
+  }
+
+  .policy-part-bar {
+    margin: -18px -16px 18px;
     padding: 11px 16px;
   }
 
