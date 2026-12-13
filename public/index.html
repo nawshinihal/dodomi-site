@@ -7,25 +7,25 @@
   <title>DODOMI VENTURES LIMITED — LABS &amp; GOODS (DVL)</title>
   <meta
     name="description"
-    content="DODOMI VENTURES LIMITED (DVL) — LABS &amp; GOODS builds custom business software and delivers quality daily essentials for cats."
+    content="DODOMI VENTURES LIMITED (DVL) — LABS &amp; GOODS builds custom business software and delivers curated everyday essentials."
   />
-  <link rel="icon" type="image/jpeg" href="images/logo.jpg" />
-  <link rel="apple-touch-icon" href="images/logo.jpg" />
+  <link rel="icon" type="image/jpeg" href="/images/logo.jpg" />
+  <link rel="apple-touch-icon" href="/images/logo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Header & Navigation -->
+  <!-- Shared Header & Navigation (Clean gateway — no Cart button) -->
   <header class="site-header no-print" id="top">
     <div class="container header-inner">
-      <a href="#top" class="brand" aria-label="DODOMI VENTURES LIMITED — LABS &amp; GOODS Home">
+      <a href="/" class="brand" aria-label="DODOMI VENTURES LIMITED — LABS &amp; GOODS Home">
         <span class="brand-wordmark">
           <span class="brand-name">DODOMI VENTURES LIMITED</span>
           <span class="brand-division">LABS &amp; GOODS</span>
@@ -34,23 +34,11 @@
 
       <div class="header-right">
         <nav class="site-nav" id="primary-nav" aria-label="Primary Navigation">
-          <a href="#labs" class="nav-link">Labs</a>
-          <a href="#goods" class="nav-link">Goods</a>
-          <button type="button" class="nav-link nav-btn-link" id="open-track-btn">
-            Track Order
-          </button>
-          <a href="#contact" class="nav-link">Contact</a>
+          <a href="/labs" class="nav-link">Labs</a>
+          <a href="/shop" class="nav-link">Goods</a>
+          <a href="/shop?track=1" class="nav-link">Track Order</a>
+          <a href="/shop#contact" class="nav-link">Contact</a>
         </nav>
-
-        <button
-          type="button"
-          class="cart-trigger"
-          id="open-cart-btn"
-          aria-label="Open shopping cart"
-        >
-          <span>Cart</span>
-          <span class="cart-count" id="cart-count">0</span>
-        </button>
 
         <button
           class="nav-toggle"
@@ -67,8 +55,8 @@
   </header>
 
   <main id="main" class="no-print">
-    <!-- Hero Section -->
-    <section class="hero" aria-labelledby="hero-heading">
+    <!-- Gateway Hero Section -->
+    <section class="hero gateway-hero" aria-labelledby="hero-heading">
       <div class="container hero-inner">
         <div class="hero-top">
           <div class="hero-content">
@@ -88,20 +76,20 @@
             </p>
 
             <div class="hero-actions">
-              <a href="#labs" class="btn btn-primary">
+              <a href="/labs" class="btn btn-primary">
                 <span>Explore Labs</span>
                 <span class="btn-arrow" aria-hidden="true">&rarr;</span>
               </a>
-              <a href="#goods" class="btn btn-secondary">
+              <a href="/shop" class="btn btn-secondary">
                 <span>Shop Goods</span>
-                <span class="btn-arrow" aria-hidden="true">&darr;</span>
+                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
               </a>
             </div>
           </div>
 
           <div class="hero-emblem" aria-label="DODOMI VENTURES LIMITED Official Emblem">
             <img
-              src="images/logo.jpg"
+              src="/images/logo.jpg"
               alt="DODOMI VENTURES LIMITED (DVL) emblem featuring cat mark, circuit tail, red and white angle brackets, and LABS &amp; GOODS"
               class="hero-emblem-img"
               width="300"
@@ -111,14 +99,14 @@
         </div>
 
         <div class="hero-index" aria-label="DODOMI VENTURES LIMITED Divisions Overview">
-          <a href="#labs" class="index-cell">
+          <a href="/labs" class="index-cell">
             <span class="index-num">01</span>
             <div class="index-copy">
               <span class="index-label">DODOMI LABS</span>
               <span class="index-desc">Business Websites · Retail &amp; Cafe POS · Custom Tools</span>
             </div>
           </a>
-          <a href="#goods" class="index-cell">
+          <a href="/shop" class="index-cell">
             <span class="index-num">02</span>
             <div class="index-copy">
               <span class="index-label">DODOMI GOODS</span>
@@ -127,340 +115,6 @@
               </span>
             </div>
           </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Dodomi LABS Showcase -->
-    <section class="section" id="labs" aria-labelledby="labs-heading">
-      <div class="container">
-        <div class="section-header">
-          <p class="section-kicker">01 &middot; DODOMI LABS</p>
-          <div class="section-header-grid">
-            <h2 class="section-title" id="labs-heading">
-              Custom software built for growing businesses.
-            </h2>
-            <p class="section-subtitle">
-              Practical websites, reliable point-of-sale systems, and tailored internal tools
-              engineered for speed, clarity, and everyday operations.
-            </p>
-          </div>
-        </div>
-
-        <!-- Unified Software Solutions: Request a Quote Section (Labs Division) -->
-        <div class="labs-quote-section" id="labs-quote" aria-labelledby="labs-quote-heading">
-          <div class="labs-quote-header">
-            <span class="labs-quote-badge">DODOMI LABS &middot; SOFTWARE SOLUTIONS</span>
-            <span class="labs-quote-tag">PROJECT QUOTE &amp; SCOPE</span>
-          </div>
-
-          <div class="labs-quote-grid">
-            <div class="labs-quote-intro">
-              <h3 class="labs-quote-title" id="labs-quote-heading">
-                Request a quote for your software project.
-              </h3>
-              <p class="labs-quote-lead">
-                Tell us about your business website, retail or cafe POS setup, or custom internal
-                management tool. We&rsquo;ll review your requirements and respond with a practical
-                scope, timeline, and estimate.
-              </p>
-
-              <dl class="labs-quote-points">
-                <div class="spec-row">
-                  <dt>Scope</dt>
-                  <dd>Websites, POS &amp; Custom Tools</dd>
-                </div>
-                <div class="spec-row">
-                  <dt>Response</dt>
-                  <dd>Direct Engineering Consultation</dd>
-                </div>
-                <div class="spec-row">
-                  <dt>Direct Line</dt>
-                  <dd><a href="tel:+8801585933836">+8801585933836</a></dd>
-                </div>
-              </dl>
-            </div>
-
-            <form
-              class="contact-form labs-quote-form"
-              id="software-quote-form"
-              action="https://formspree.io/f/xvkrkndl"
-              method="POST"
-              novalidate
-            >
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label class="form-label" for="sw-service-select">
-                    Software Service <span class="required-mark" aria-hidden="true">*</span>
-                  </label>
-                  <select
-                    class="form-input form-select"
-                    id="sw-service-select"
-                    name="software_service"
-                  >
-                    <option value="Custom Business Website">Custom Business Website</option>
-                    <option value="Retail &amp; Restaurant POS Software">Retail &amp; Restaurant POS Software</option>
-                    <option value="Custom Web &amp; Management Tool">Custom Web &amp; Management Tool</option>
-                    <option value="Full Business Digital Suite">Full Business Digital Suite</option>
-                  </select>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label" for="sw-business-input">
-                    Business / Brand Name <span class="optional-tag">(Optional)</span>
-                  </label>
-                  <input
-                    class="form-input"
-                    type="text"
-                    id="sw-business-input"
-                    name="business_name"
-                    placeholder="e.g. Padma Roasters"
-                  />
-                </div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label class="form-label" for="sw-email-input">
-                    Email Address <span class="required-mark" aria-hidden="true">*</span>
-                  </label>
-                  <input
-                    class="form-input"
-                    type="email"
-                    id="sw-email-input"
-                    name="email"
-                    placeholder="you@business.com"
-                    autocomplete="email"
-                    required
-                    aria-describedby="sw-email-error"
-                  />
-                  <p class="field-error" id="sw-email-error" role="alert" aria-live="polite"></p>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label" for="sw-phone-input">
-                    Phone / WhatsApp <span class="optional-tag">(Optional)</span>
-                  </label>
-                  <input
-                    class="form-input"
-                    type="tel"
-                    id="sw-phone-input"
-                    name="phone"
-                    placeholder="Enter 11-digit mobile number"
-                  />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="sw-message-input">
-                  Project Scope &amp; Timeline <span class="required-mark" aria-hidden="true">*</span>
-                </label>
-                <textarea
-                  class="form-input form-textarea"
-                  id="sw-message-input"
-                  name="message"
-                  rows="3"
-                  required
-                  placeholder="Describe the features you need (e.g. storefront, POS billing &amp; printing, inventory dashboard) and your target launch timeline."
-                ></textarea>
-              </div>
-
-              <div class="form-footer">
-                <button type="submit" class="btn btn-primary" id="sw-submit-btn">
-                  <span>Request a Quote</span>
-                  <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-                </button>
-                <span class="form-note">Software Solutions inquiry · Direct reply from DVL Labs</span>
-              </div>
-
-              <div class="form-status" id="sw-form-status" role="status" aria-live="polite"></div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Dodomi GOODS Showcase (Live Storefront) -->
-    <section class="section section-bordered" id="goods" aria-labelledby="goods-heading">
-      <div class="container">
-        <div class="section-header">
-          <p class="section-kicker">02 &middot; DODOMI GOODS</p>
-          <div class="section-header-grid">
-            <h2 class="section-title" id="goods-heading">
-              Everyday essentials, curated with care.
-            </h2>
-            <p class="section-subtitle" id="goods-payment-subtitle">
-              Order online with Cash on Delivery. Delivery ৳70 Inside Rajshahi and ৳130 Outside
-              Rajshahi.
-            </p>
-          </div>
-        </div>
-
-        <div class="goods-toolbar">
-          <p class="store-meta-line" id="goods-payment-meta">
-            Inside Rajshahi ৳70 &middot; Outside Rajshahi ৳130 &middot; Cash on Delivery
-          </p>
-          <button type="button" class="btn btn-secondary btn-sm" id="goods-track-btn">
-            Track Existing Order
-          </button>
-        </div>
-
-        <div class="goods-taxonomy-nav" id="goods-taxonomy-nav" aria-label="Filter products by category">
-          <div
-            class="taxonomy-cat-tabs"
-            id="goods-category-tabs"
-            role="tablist"
-            aria-label="Product categories"
-          ></div>
-          <div
-            class="taxonomy-sub-tabs"
-            id="goods-subcategory-tabs"
-            role="tablist"
-            aria-label="Product subcategories"
-            hidden
-          ></div>
-        </div>
-
-        <div class="goods-grid" id="goods-grid" aria-live="polite">
-          <!-- Populated dynamically from /api/products (with seamless initial render) -->
-        </div>
-      </div>
-    </section>
-
-    <!-- Standalone General Help & Support Section (Goods, Orders & Account Support) -->
-    <section class="section section-bordered" id="contact" aria-labelledby="contact-heading">
-      <div class="container">
-        <div class="contact-layout">
-          <div class="contact-intro">
-            <p class="section-kicker">03 &middot; GENERAL HELP &amp; SUPPORT</p>
-            <h2 class="section-title" id="contact-heading">
-              Questions about an order, delivery, or product?
-            </h2>
-            <p class="section-subtitle">
-              Our support team helps with Rajshahi and nationwide deliveries, bKash payment
-              confirmations, product questions, wholesale orders, and account assistance.
-            </p>
-
-            <div class="contact-help-actions">
-              <button type="button" class="btn btn-secondary btn-sm" id="contact-track-btn">
-                Track Existing Order
-              </button>
-            </div>
-
-            <div class="contact-meta">
-              <div class="meta-block">
-                <span class="meta-label">EMAIL</span>
-                <a href="mailto:dodomi.ltd@gmail.com" class="meta-value">dodomi.ltd@gmail.com</a>
-              </div>
-              <div class="meta-block">
-                <span class="meta-label">PHONE / WHATSAPP</span>
-                <a href="tel:+8801585933836" class="meta-value">+8801585933836</a>
-              </div>
-            </div>
-          </div>
-
-          <div class="support-form-panel">
-            <div class="support-panel-header">
-              <span class="labs-quote-badge">DODOMI GOODS &middot; SUPPORT</span>
-              <span class="labs-quote-tag">ORDERS, SHIPPING &amp; ACCOUNT HELP</span>
-            </div>
-
-            <form
-              class="contact-form"
-              id="general-help-form"
-              action="https://formspree.io/f/xvkrkndl"
-              method="POST"
-              novalidate
-            >
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label class="form-label" for="gh-topic-select">
-                    Help Topic <span class="required-mark" aria-hidden="true">*</span>
-                  </label>
-                  <select
-                    class="form-input form-select"
-                    id="gh-topic-select"
-                    name="help_topic"
-                  >
-                    <option value="Order &amp; Shipping Help">Order &amp; Shipping Help</option>
-                    <option value="Product &amp; Pet Care Question">Product &amp; Pet Care Question</option>
-                    <option value="Account &amp; User Support">Account &amp; User Support</option>
-                    <option value="Wholesale &amp; Bulk Orders">Wholesale &amp; Bulk Orders</option>
-                    <option value="General Question">General Question</option>
-                  </select>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label" for="gh-order-input">
-                    Order Number <span class="optional-tag">(Optional)</span>
-                  </label>
-                  <input
-                    class="form-input"
-                    type="text"
-                    id="gh-order-input"
-                    name="order_number"
-                    placeholder="e.g. DVL-20261213-A1B2"
-                  />
-                </div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label class="form-label" for="gh-email-input">
-                    Email Address <span class="required-mark" aria-hidden="true">*</span>
-                  </label>
-                  <input
-                    class="form-input"
-                    type="email"
-                    id="gh-email-input"
-                    name="email"
-                    placeholder="you@domain.com"
-                    autocomplete="email"
-                    required
-                    aria-describedby="gh-email-error"
-                  />
-                  <p class="field-error" id="gh-email-error" role="alert" aria-live="polite"></p>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label" for="gh-phone-input">
-                    Phone / WhatsApp <span class="optional-tag">(Optional)</span>
-                  </label>
-                  <input
-                    class="form-input"
-                    type="tel"
-                    id="gh-phone-input"
-                    name="phone"
-                    placeholder="Enter 11-digit mobile number"
-                  />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="gh-message-input">
-                  How can we help? <span class="required-mark" aria-hidden="true">*</span>
-                </label>
-                <textarea
-                  class="form-input form-textarea"
-                  id="gh-message-input"
-                  name="message"
-                  rows="3"
-                  required
-                  placeholder="Share your order question, shipping update request, product inquiry, or account support issue."
-                ></textarea>
-              </div>
-
-              <div class="form-footer">
-                <button type="submit" class="btn btn-primary" id="gh-submit-btn">
-                  <span>Send Help Request</span>
-                  <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-                </button>
-                <span class="form-note">General Help &amp; Support · Direct reply from DVL</span>
-              </div>
-
-              <div class="form-status" id="gh-form-status" role="status" aria-live="polite"></div>
-            </form>
-          </div>
         </div>
       </div>
     </section>
@@ -478,10 +132,10 @@
       </div>
 
       <nav class="footer-links" aria-label="Footer Navigation">
-        <a href="#top">Top</a>
-        <a href="#labs">Labs</a>
-        <a href="#goods">Goods</a>
-        <a href="#contact">Contact</a>
+        <a href="/">Home</a>
+        <a href="/labs">Labs</a>
+        <a href="/shop">Goods</a>
+        <a href="/shop#contact">Contact</a>
         <a href="mailto:dodomi.ltd@gmail.com">dodomi.ltd@gmail.com</a>
         <a href="tel:+8801585933836">+8801585933836</a>
         <a href="/admin.html">Admin</a>
@@ -489,550 +143,6 @@
     </div>
   </footer>
 
-  <!-- Interactive Product Details Drawer -->
-  <div class="drawer-backdrop no-print" id="product-drawer-backdrop" hidden aria-hidden="true">
-    <div
-      class="drawer-panel"
-      id="product-drawer"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="drawer-title"
-      tabindex="-1"
-    >
-      <div class="drawer-header">
-        <div class="drawer-kicker">
-          <span class="pack-sku" id="drawer-sku">DGD-001</span>
-          <span class="drawer-category" id="drawer-category">CAT LITTER</span>
-        </div>
-        <button
-          type="button"
-          class="drawer-close"
-          id="drawer-close"
-          aria-label="Close product details"
-        >
-          &times;
-        </button>
-      </div>
-
-      <div class="drawer-body">
-        <div class="drawer-media" id="drawer-media">
-          <img src="images/cat-litter-main.webp" alt="" class="drawer-photo" id="drawer-photo" />
-        </div>
-
-        <div class="drawer-flavors" id="drawer-flavors" hidden></div>
-
-        <div class="drawer-title-row">
-          <h2 class="drawer-title" id="drawer-title">Product Name</h2>
-          <span class="drawer-price" id="drawer-price">৳650</span>
-        </div>
-        <div class="drawer-stock-row">
-          <span class="stock-badge" id="drawer-stock">In Stock</span>
-          <span class="drawer-size-meta" id="drawer-size">10L Pack</span>
-        </div>
-        <p class="drawer-subtitle" id="drawer-subtitle"></p>
-
-        <div class="drawer-spec-bar" id="drawer-specs"></div>
-
-        <div class="drawer-section">
-          <h3 class="drawer-section-title">Key Highlights</h3>
-          <ul class="benefit-list" id="drawer-benefits"></ul>
-        </div>
-
-        <div class="drawer-section">
-          <h3 class="drawer-section-title" id="drawer-composition-label">Product Details</h3>
-          <p class="drawer-text" id="drawer-composition"></p>
-        </div>
-
-        <div class="drawer-section">
-          <h3 class="drawer-section-title" id="drawer-usage-label">Usage Guide</h3>
-          <p class="drawer-text" id="drawer-usage"></p>
-        </div>
-      </div>
-
-      <div class="drawer-footer drawer-footer-actions">
-        <div class="qty-control" aria-label="Quantity selector">
-          <button type="button" class="qty-btn" id="drawer-qty-dec" aria-label="Decrease quantity">
-            &minus;
-          </button>
-          <span class="qty-value" id="drawer-qty-val">1</span>
-          <button type="button" class="qty-btn" id="drawer-qty-inc" aria-label="Increase quantity">
-            +
-          </button>
-        </div>
-        <button type="button" class="btn btn-primary drawer-add-btn" id="drawer-add-cart-btn">
-          <span>Add to Cart</span>
-          <span class="btn-arrow" aria-hidden="true">+</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Shopping Cart & Checkout Drawer -->
-  <div class="drawer-backdrop no-print" id="cart-drawer-backdrop" hidden aria-hidden="true">
-    <div
-      class="drawer-panel drawer-panel-wide"
-      id="cart-drawer"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="cart-drawer-title"
-      tabindex="-1"
-    >
-      <div class="drawer-header">
-        <div class="drawer-kicker">
-          <span class="pack-sku" id="cart-step-badge">CART</span>
-          <span class="drawer-category" id="cart-drawer-title">YOUR ORDER</span>
-        </div>
-        <button
-          type="button"
-          class="drawer-close"
-          id="cart-drawer-close"
-          aria-label="Close cart drawer"
-        >
-          &times;
-        </button>
-      </div>
-
-      <!-- Step 1: Cart Items View -->
-      <div class="drawer-body" id="cart-view">
-        <div id="cart-items-list" class="cart-items-list"></div>
-
-        <div id="cart-empty-state" class="cart-empty" hidden>
-          <p class="cart-empty-title">Your cart is currently empty.</p>
-          <p class="cart-empty-text">
-            Browse Dodomi Cat Litter, Lickable Treats, Wet Food, or Wet Snacks to start an order.
-          </p>
-          <button type="button" class="btn btn-outline" id="cart-browse-btn">
-            Browse Goods
-          </button>
-        </div>
-      </div>
-
-      <div class="drawer-footer" id="cart-view-footer">
-        <div class="cart-summary-rows">
-          <div class="summary-row">
-            <span>Subtotal</span>
-            <strong id="cart-subtotal">৳0</strong>
-          </div>
-          <div class="summary-row summary-row-muted">
-            <span>Delivery</span>
-            <span>৳70 Rajshahi / ৳130 Outside</span>
-          </div>
-        </div>
-        <button type="button" class="btn btn-primary btn-full" id="proceed-checkout-btn">
-          <span>Proceed to Checkout</span>
-          <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-        </button>
-      </div>
-
-      <!-- Step 2: Checkout Form View -->
-      <div class="drawer-body" id="checkout-view" hidden>
-        <button type="button" class="back-link" id="back-to-cart-btn">
-          &larr; Back to Cart
-        </button>
-
-        <form id="checkout-form" class="checkout-form" novalidate>
-          <div class="form-group">
-            <label class="form-label" for="co-name">
-              Full Name <span class="required-mark">*</span>
-            </label>
-            <input
-              type="text"
-              id="co-name"
-              name="customerName"
-              class="form-input"
-              placeholder="Your full name"
-              required
-            />
-          </div>
-
-          <div class="form-row-2">
-            <div class="form-group">
-              <label class="form-label" for="co-phone">
-                Phone Number <span class="required-mark">*</span>
-              </label>
-              <input
-                type="tel"
-                id="co-phone"
-                name="customerPhone"
-                class="form-input"
-                placeholder="Enter 11-digit mobile number"
-                required
-              />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="co-email">
-                Email <span class="optional-tag">(Optional)</span>
-              </label>
-              <input
-                type="email"
-                id="co-email"
-                name="customerEmail"
-                class="form-input"
-                placeholder="you@domain.com"
-              />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="co-address">
-              Delivery Address <span class="required-mark">*</span>
-            </label>
-            <textarea
-              id="co-address"
-              name="shippingAddress"
-              class="form-input form-textarea"
-              rows="2"
-              placeholder="House, Road, Area, District"
-              required
-            ></textarea>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="co-zone">
-              Delivery Zone <span class="required-mark">*</span>
-            </label>
-            <select id="co-zone" name="deliveryZone" class="form-input form-select">
-              <option value="inside_rajshahi">Inside Rajshahi — ৳70</option>
-              <option value="outside_rajshahi">Outside Rajshahi — ৳130</option>
-            </select>
-          </div>
-
-          <fieldset class="payment-fieldset">
-            <legend class="form-label">
-              Payment Method <span class="required-mark">*</span>
-            </legend>
-            <div class="payment-options is-single-option" id="checkout-payment-options">
-              <label class="payment-option is-selected" data-pay-card="cod">
-                <input type="radio" name="paymentMethod" value="cod" checked />
-                <div class="payment-option-copy">
-                  <strong>Cash on Delivery (COD)</strong>
-                  <span>Pay cash upon delivery.</span>
-                </div>
-              </label>
-              <label class="payment-option" data-pay-card="bkash" hidden>
-                <input type="radio" name="paymentMethod" value="bkash" disabled />
-                <div class="payment-option-copy">
-                  <strong>bKash Send Money</strong>
-                  <span>Send exact total &amp; submit TrxID next.</span>
-                </div>
-              </label>
-            </div>
-          </fieldset>
-
-          <div class="bkash-info-box" id="checkout-bkash-box" hidden>
-            <div class="bkash-info-head">
-              <span class="bkash-tag">BKASH SEND MONEY</span>
-              <span id="checkout-bkash-type">Personal (Send Money)</span>
-            </div>
-            <div class="bkash-number-row">
-              <code id="checkout-bkash-number"></code>
-              <button type="button" class="btn-copy" id="copy-bkash-checkout">Copy</button>
-            </div>
-            <p class="bkash-note">
-              After clicking <strong>Place Order</strong>, send
-              <strong id="checkout-bkash-total">৳0</strong> to this bKash number and submit your
-              <strong>TrxID</strong> on the confirmation screen.
-            </p>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="co-notes">
-              Delivery Note <span class="optional-tag">(Optional)</span>
-            </label>
-            <input
-              type="text"
-              id="co-notes"
-              name="notes"
-              class="form-input"
-              placeholder="Preferred delivery time or landmark"
-            />
-          </div>
-
-          <div class="promo-code-box">
-            <label class="form-label" for="co-promo-input">
-              Promo / Sale Code <span class="optional-tag">(Optional)</span>
-            </label>
-            <div class="promo-input-row">
-              <input
-                type="text"
-                id="co-promo-input"
-                class="form-input"
-                placeholder="Enter promo code"
-                maxlength="32"
-                autocomplete="off"
-              />
-              <button type="button" class="btn btn-secondary btn-sm" id="co-promo-apply-btn">
-                Apply
-              </button>
-              <button type="button" class="btn btn-outline btn-sm" id="co-promo-remove-btn" hidden>
-                Remove
-              </button>
-            </div>
-            <p class="promo-feedback" id="co-promo-feedback" role="status" aria-live="polite"></p>
-          </div>
-
-          <div class="checkout-totals-box">
-            <div class="summary-row">
-              <span>Subtotal</span>
-              <span id="co-subtotal">৳0</span>
-            </div>
-            <div class="summary-row summary-row-discount" id="co-discount-row" hidden>
-              <span id="co-discount-label">Discount</span>
-              <span id="co-discount-amount">-৳0</span>
-            </div>
-            <div class="summary-row">
-              <span id="co-delivery-label">Delivery (Inside Rajshahi)</span>
-              <span id="co-delivery-fee">৳70</span>
-            </div>
-            <div class="summary-row summary-row-total">
-              <span>Total Payable</span>
-              <strong id="co-total">৳70</strong>
-            </div>
-          </div>
-
-          <div class="form-status" id="checkout-error" role="alert" aria-live="polite"></div>
-
-          <button type="submit" class="btn btn-primary btn-full" id="place-order-btn">
-            <span>Place Order</span>
-            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- Track Order Modal -->
-  <div class="modal-backdrop no-print" id="track-modal-backdrop" hidden aria-hidden="true">
-    <div
-      class="modal-card modal-card-sm"
-      id="track-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="track-modal-title"
-      tabindex="-1"
-    >
-      <div class="drawer-header">
-        <div class="drawer-kicker">
-          <span class="pack-sku">TRACK</span>
-          <span class="drawer-category" id="track-modal-title">ORDER STATUS &amp; INVOICE</span>
-        </div>
-        <button type="button" class="drawer-close" id="track-modal-close" aria-label="Close">
-          &times;
-        </button>
-      </div>
-      <div class="modal-body">
-        <p class="modal-lead">
-          Enter your Order Number and the phone number used at checkout to check live status,
-          submit a bKash TrxID, or print your invoice.
-        </p>
-        <form id="track-order-form" novalidate>
-          <div class="form-group">
-            <label class="form-label" for="track-order-number">Order Number</label>
-            <input
-              type="text"
-              id="track-order-number"
-              class="form-input"
-              placeholder="e.g. DVL-20261212-A1B2"
-              required
-            />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="track-order-phone">Phone Number</label>
-            <input
-              type="tel"
-              id="track-order-phone"
-              class="form-input"
-              placeholder="Enter 11-digit mobile number"
-              required
-            />
-          </div>
-          <div class="form-status" id="track-error" role="alert" aria-live="polite"></div>
-          <button type="submit" class="btn btn-primary btn-full" id="track-submit-btn">
-            <span>Find Order</span>
-            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- Order Confirmation, bKash Verification & Printable Invoice Modal -->
-  <div class="modal-backdrop" id="invoice-modal-backdrop" hidden aria-hidden="true">
-    <div
-      class="modal-card modal-card-lg"
-      id="invoice-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="invoice-modal-heading"
-      tabindex="-1"
-    >
-      <div class="drawer-header no-print">
-        <div class="drawer-kicker">
-          <span class="pack-sku" id="inv-top-badge">INVOICE</span>
-          <span class="drawer-category" id="invoice-modal-heading">ORDER CONFIRMATION</span>
-        </div>
-        <div class="invoice-top-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="print-invoice-btn">
-            Print / Save PDF Invoice
-          </button>
-          <button
-            type="button"
-            class="drawer-close"
-            id="invoice-modal-close"
-            aria-label="Close invoice"
-          >
-            &times;
-          </button>
-        </div>
-      </div>
-
-      <div class="modal-body invoice-modal-body">
-        <!-- bKash Manual TrxID Verification Panel (hidden when printing) -->
-        <div class="bkash-verify-panel no-print" id="bkash-verify-panel" hidden>
-          <div class="bkash-verify-header">
-            <div>
-              <span class="bkash-tag">ACTION REQUIRED — BKASH VERIFICATION</span>
-              <h3 class="bkash-verify-title">Complete Your bKash Send Money Payment</h3>
-            </div>
-            <div class="bkash-number-row" id="inv-bkash-number-row">
-              <code id="inv-bkash-number"></code>
-              <button type="button" class="btn-copy" id="copy-bkash-invoice">Copy</button>
-            </div>
-          </div>
-          <p class="bkash-verify-desc">
-            Send exactly <strong id="inv-bkash-amount">৳0</strong> (<span id="inv-bkash-type">Personal</span>)
-            and submit your bKash Transaction ID (TrxID) below so we can confirm your order.
-          </p>
-          <form id="bkash-verify-form" class="bkash-verify-form" novalidate>
-            <div class="form-row-3">
-              <div class="form-group">
-                <label class="form-label" for="bk-sender">Sender bKash Number</label>
-                <input
-                  type="tel"
-                  id="bk-sender"
-                  class="form-input"
-                  placeholder="Enter your bKash number"
-                  required
-                />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="bk-trxid">Transaction ID (TrxID)</label>
-                <input
-                  type="text"
-                  id="bk-trxid"
-                  class="form-input"
-                  placeholder="e.g. BI84K29X1M"
-                  required
-                />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="bk-amount">Paid Amount (৳)</label>
-                <input
-                  type="number"
-                  id="bk-amount"
-                  class="form-input"
-                  min="1"
-                  step="1"
-                  required
-                />
-              </div>
-            </div>
-            <div class="bkash-verify-actions">
-              <button type="submit" class="btn btn-primary btn-sm" id="bk-submit-btn">
-                Submit bKash TrxID
-              </button>
-              <div class="form-status" id="bk-status" role="status" aria-live="polite"></div>
-            </div>
-          </form>
-        </div>
-
-        <!-- Printable Invoice Sheet -->
-        <article class="invoice-sheet" id="printable-invoice">
-          <div class="invoice-sheet-header">
-            <div>
-              <p class="inv-company">DODOMI VENTURES LIMITED</p>
-              <p class="inv-company-sub">LABS &amp; GOODS &middot; OFFICIAL ORDER INVOICE</p>
-              <p class="inv-company-contact">dodomi.ltd@gmail.com &middot; +8801585933836</p>
-            </div>
-            <div class="inv-meta-right">
-              <p class="inv-order-num" id="inv-order-number">DVL-00000000-0000</p>
-              <p class="inv-date" id="inv-date"></p>
-              <div class="inv-status-pills">
-                <span class="inv-pill" id="inv-order-status">PENDING</span>
-                <span class="inv-pill inv-pill-accent" id="inv-payment-status">PENDING</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="invoice-info-grid">
-            <div class="invoice-info-box">
-              <h4 class="inv-box-title">Customer &amp; Delivery</h4>
-              <p class="inv-line"><strong id="inv-cust-name"></strong></p>
-              <p class="inv-line" id="inv-cust-phone"></p>
-              <p class="inv-line" id="inv-cust-email"></p>
-              <p class="inv-line" id="inv-cust-address"></p>
-              <p class="inv-line inv-zone-line" id="inv-delivery-zone"></p>
-            </div>
-
-            <div class="invoice-info-box">
-              <h4 class="inv-box-title">Payment Details</h4>
-              <p class="inv-line">Method: <strong id="inv-pay-method"></strong></p>
-              <p class="inv-line">Status: <strong id="inv-pay-status-text"></strong></p>
-              <p class="inv-line" id="inv-trx-line" hidden></p>
-              <p class="inv-line" id="inv-notes-line" hidden></p>
-            </div>
-          </div>
-
-          <div class="invoice-table-wrap">
-            <table class="invoice-table">
-              <thead>
-                <tr>
-                  <th>SKU</th>
-                  <th>Item</th>
-                  <th class="num">Unit Price</th>
-                  <th class="num">Qty</th>
-                  <th class="num">Total</th>
-                </tr>
-              </thead>
-              <tbody id="inv-items-body"></tbody>
-            </table>
-          </div>
-
-          <div class="invoice-totals">
-            <div class="inv-total-row">
-              <span>Subtotal</span>
-              <span id="inv-subtotal">৳0</span>
-            </div>
-            <div class="inv-total-row inv-discount-row" id="inv-discount-row" hidden>
-              <span id="inv-discount-label">Discount</span>
-              <span id="inv-discount-amount">-৳0</span>
-            </div>
-            <div class="inv-total-row">
-              <span id="inv-delivery-row-label">Delivery Fee</span>
-              <span id="inv-delivery-fee">৳0</span>
-            </div>
-            <div class="inv-total-row inv-grand-total">
-              <span>Grand Total (BDT)</span>
-              <strong id="inv-grand-total">৳0</strong>
-            </div>
-          </div>
-
-          <div class="invoice-sheet-footer">
-            <p>Thank you for ordering from DODOMI VENTURES LIMITED (LABS &amp; GOODS).</p>
-            <p>Keep your Order Number for tracking &amp; support via +8801585933836.</p>
-          </div>
-        </article>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div class="toast no-print" id="toast" role="status" aria-live="polite" hidden>
-    <span id="toast-message"></span>
-    <button type="button" class="toast-action" id="toast-cart-btn">View Cart</button>
-  </div>
-
-  <script src="script.js"></script>
+  <script src="/shared/nav.js"></script>
 </body>
 </html>
