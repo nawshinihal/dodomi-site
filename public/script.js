@@ -1712,11 +1712,10 @@
     }
 
     if (inquiryModeNote) {
-      inquiryModeNote.textContent = "";
-      inquiryModeNote.appendChild(document.createTextNode("Tagged as "));
-      var codeEl = document.createElement("code");
-      codeEl.textContent = nextMode;
-      inquiryModeNote.appendChild(codeEl);
+      inquiryModeNote.textContent =
+        nextMode === "software_solution"
+          ? "Software Solutions inquiry"
+          : "General Help & Support inquiry";
     }
 
     clearFormStatus();
