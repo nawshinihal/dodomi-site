@@ -8,7 +8,7 @@ const LOCAL_IMAGES_DIR = path.join(__dirname, "..", "..", "public", "images");
 
 // Protect repository-shipped default/brand files from local deletion
 const PROTECTED_LOCAL_FILES = new Set([
-  "logo.jpg",
+  "logoN.jpg",
   "Cat L.jpg",
   "T 1.jpg",
   "T 2.jpg",
