@@ -142,8 +142,30 @@ textarea {
 .brand {
   display: inline-flex;
   align-items: center;
+  gap: 12px;
   flex-shrink: 0;
   min-width: 0;
+}
+
+.brand-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-hover);
+  background: #F8F3ED;
+  overflow: hidden;
+}
+
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(2.6) translateY(10%);
+  transform-origin: 50% 50%;
 }
 
 .brand-wordmark {
@@ -151,6 +173,7 @@ textarea {
   flex-direction: column;
   gap: 3px;
   line-height: 1.15;
+  min-width: 0;
 }
 
 .brand-name {
@@ -448,7 +471,7 @@ textarea {
   gap: 14px;
 }
 
-/* Hero Official Emblem — unboxed, seamless on deep smoked burgundy */
+/* Hero Official Emblem — crisp framed brand mark */
 .hero-emblem {
   display: flex;
   align-items: center;
@@ -461,7 +484,9 @@ textarea {
   height: 300px;
   max-width: 100%;
   object-fit: contain;
-  mix-blend-mode: lighten;
+  background: #F8F3ED;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius);
 }
 
 /* Quiet Division Index Strip */
@@ -2742,7 +2767,13 @@ textarea {
 
   .brand {
     flex-shrink: 1;
+    gap: 10px;
     min-width: 0;
+  }
+
+  .brand-logo-wrap {
+    width: 36px;
+    height: 36px;
   }
 
   .brand-name {
@@ -2894,18 +2925,27 @@ textarea {
   }
 
   .header-inner {
-    gap: 10px;
+    gap: 8px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-logo-wrap {
+    width: 30px;
+    height: 30px;
   }
 
   .brand-name {
-    font-size: 0.74rem;
-    letter-spacing: 0.03em;
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
     line-height: 1.2;
   }
 
   .brand-division {
-    font-size: 0.56rem;
-    letter-spacing: 0.11em;
+    font-size: 0.54rem;
+    letter-spacing: 0.1em;
   }
 
   .header-right {
